@@ -1,6 +1,8 @@
-{{- /* Returns the channel of a page: "writing", "photo", "bots", or "page". */ -}}
+{{- /* Returns the channel of a page: "writing", "photo", "bots", "issue", or "page". */ -}}
 {{- $kind := "page" -}}
-{{- if and .IsPage (eq .Section "posts") -}}
+{{- if and .IsPage (eq .Section "issues") -}}
+  {{- $kind = "issue" -}}
+{{- else if and .IsPage (eq .Section "posts") -}}
   {{- $cats := .Params.categories | default slice -}}
   {{- if in $cats "photos" -}}{{ $kind = "photo" }}
   {{- else if in $cats "generated" -}}{{ $kind = "bots" }}

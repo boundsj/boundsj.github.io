@@ -1,0 +1,17 @@
+{{- $title := .Get "title" | default "Quick Hits & Margin Notes" -}}
+{{- $deck := .Get "deck" | default "Standalone tools, tips, and sharp observations that didn't need a full spread to earn a bookmark." -}}
+<section class="mag-quickhits" id="quick-hits" aria-labelledby="quick-hits-heading">
+  <header class="mag-spread__header">
+    <div class="mag-spread__meta">
+      <span class="mag-spread__num" aria-hidden="true">QH</span>
+      <div class="mag-spread__labels">
+        <span class="mag-kicker">MARGIN NOTES</span>
+      </div>
+    </div>
+    <h2 class="mag-spread__title" id="quick-hits-heading">{{ $title }}</h2>
+    <p class="mag-spread__deck">{{ $deck }}</p>
+  </header>
+  <div class="mag-hits-grid">
+    {{ .Inner }}
+  </div>
+</section>

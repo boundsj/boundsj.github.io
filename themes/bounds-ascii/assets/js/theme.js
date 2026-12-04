@@ -96,10 +96,11 @@
     var selection = 0; // every press takes a number; only the latest press may apply
 
     function applyTheme(mode) {
+      var magazine = document.documentElement.dataset.magazine === "1";
       var arcade = window.boundsArcade;
-      if (arcade && mode !== "arcade") arcade.disable();
+      if (arcade && (mode !== "arcade" || magazine)) arcade.disable();
       theme.apply(mode);
-      if (arcade && mode === "arcade") arcade.enable();
+      if (arcade && mode === "arcade" && !magazine) arcade.enable();
       buttons.forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.dataset.themeMode === mode));
       });
@@ -135,7 +136,7 @@
             if (window.boundsThemeTransition) window.boundsThemeTransition(button, swap);
             else swap();
           };
-          if (mode === "arcade") loadArcade().then(go, function () { /* stay on the current theme */ });
+          if (mode === "arcade" && document.documentElement.dataset.magazine !== "1") loadArcade().then(go, function () { /* stay on the current theme */ });
           else go();
         }
         try {

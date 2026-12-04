@@ -1,6 +1,6 @@
 {{- /* Sticky site header: brand + theme selection, followed by the channel navigation. */ -}}
 {{- $kind := partial "kind.html" . -}}
-{{- $section := index (dict "writing" "writing" "photo" "photos" "bots" "posts") $kind | default "" -}}
+{{- $section := index (dict "writing" "writing" "photo" "photos" "bots" "posts" "issue" "issues") $kind | default "" -}}
 {{- if or (eq .Kind "taxonomy") (eq .Kind "term") }}{{ $section = "posts" }}{{ end -}}
 <header class="kc-header" id="top" data-ui="header"{{ with $kind }} data-kind="{{ . }}"{{ end }}>
   <div class="kc-identity">

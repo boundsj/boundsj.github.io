@@ -1,0 +1,79 @@
+{{ define "main" }}
+{{- $issues := .RegularPages.ByDate.Reverse -}}
+<section class="mag-newsstand" data-ui="issues_list">
+  <header class="mag-masthead mag-masthead--archive">
+    <div class="mag-masthead__bar">
+      <span>BOUNDS.DEV · ISSUES</span>
+      <span>PERIODICAL ARCHIVE</span>
+      <a class="mag-masthead__rss" href="{{ "issues/index.xml" | relURL }}">RSS FEED</a>
+    </div>
+    <h1 class="mag-newsstand__title">Issues</h1>
+    <p class="mag-newsstand__lede">{{ .Description | default "Periodic magazine issues synthesized from Jesse Bounds's saved developer bookmarks—clustered into narrative spreads, takeaways, and build ideas." }}</p>
+  </header>
+
+  {{- if gt (len $issues) 0 -}}
+    {{- $latest := index $issues 0 -}}
+    {{- $cover := $latest.Resources.GetMatch "featured-image" -}}
+    <article class="mag-cover-card">
+      <div class="mag-cover-card__media">
+        {{- with $cover -}}
+          <a href="{{ $latest.RelPermalink }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $latest.Params.featuredImageAlt | default $latest.Title }}" loading="eager">
+          </a>
+        {{- end -}}
+      </div>
+      <div class="mag-cover-card__content">
+        <div class="mag-kicker">
+          <span>{{ with $latest.Params.issueNumber }}ISSUE {{ . }}{{ else }}LATEST ISSUE{{ end }}</span>
+          {{- with $latest.Params.dateRange }}<span aria-hidden="true">·</span><span>{{ . }}</span>{{ end -}}
+          {{- with $latest.Params.bookmarkCount }}<span aria-hidden="true">·</span><span>{{ . }} BOOKMARKS</span>{{ end -}}
+        </div>
+        <h2 class="mag-cover-card__title"><a href="{{ $latest.RelPermalink }}">{{ $latest.Title }}</a></h2>
+        {{- with $latest.Params.deck }}<p class="mag-cover-card__deck">{{ . }}</p>{{ else }}{{ with $latest.Description }}<p class="mag-cover-card__deck">{{ . }}</p>{{ end }}{{ end -}}
+        {{- with $latest.Params.spreads -}}
+        <ol class="mag-cover-card__toc">
+          {{- range . -}}
+          <li><span class="mag-num">{{ .num }}</span> {{ .title }}</li>
+          {{- end -}}
+        </ol>
+        {{- end -}}
+        <div class="mag-cover-card__actions">
+          <a class="mag-btn" href="{{ $latest.RelPermalink }}">Read {{ with $latest.Params.issueNumber }}Issue {{ . }}{{ else }}Issue{{ end }} <span aria-hidden="true">→</span></a>
+          <span class="mag-meta-inline">{{ $latest.ReadingTime }} min read · Published {{ $latest.Date.Format "Jan 2, 2006" }}</span>
+        </div>
+      </div>
+    </article>
+
+    {{- if gt (len $issues) 1 -}}
+    <section class="mag-back-issues" aria-labelledby="back-issues-heading">
+      <h2 id="back-issues-heading" class="mag-subhead">Back Issues</h2>
+      <div class="mag-back-grid">
+        {{- range (after 1 $issues) -}}
+        {{- $img := .Resources.GetMatch "featured-image" -}}
+        <article class="mag-issue-tile">
+          {{- with $img -}}
+          <a class="mag-issue-tile__media" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.Params.featuredImageAlt | default $.Title }}" loading="lazy">
+          </a>
+          {{- end -}}
+          <div class="mag-kicker">
+            <span>{{ with .Params.issueNumber }}ISSUE {{ . }}{{ else }}ISSUE{{ end }}</span>
+            {{- with .Params.dateRange }}<span aria-hidden="true">·</span><span>{{ . }}</span>{{ end -}}
+          </div>
+          <h3 class="mag-issue-tile__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          {{- with .Description }}<p class="mag-issue-tile__desc">{{ . }}</p>{{ end -}}
+          <p class="mag-meta-inline">{{ .ReadingTime }} min read{{ with .Params.bookmarkCount }} · {{ . }} bookmarks{{ end }}</p>
+        </article>
+        {{- end -}}
+      </div>
+    </section>
+    {{- end -}}
+  {{- else -}}
+    <p class="mag-empty">No issues published yet.</p>
+  {{- end -}}
+
+  <footer class="mag-newsstand__note">
+    <p><strong>Note:</strong> Issues are AI-generated from saved developer bookmarks, curated and edited before publication.</p>
+  </footer>
+</section>
+{{ end }}

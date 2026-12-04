@@ -35,7 +35,8 @@
   function systemStill() { return mq("(prefers-reduced-motion: reduce)") || mq("(prefers-contrast: more)") || mq("(forced-colors: active)"); }
   function motion() { return systemStill() || readMotion() === "paused" ? "still" : "on"; }
   function apply(mode) {
-    var arcade = mode === "arcade";
+    var magazine = root.dataset.magazine === "1";
+    var arcade = mode === "arcade" && !magazine;
     var base = document.getElementById("kc-css"), own = document.getElementById("kc-arcade-css");
     root.classList.toggle("crt", mode !== "light");
     root.dataset.theme = mode;
@@ -51,7 +52,7 @@
     readMotion: readMotion, apply: apply, assets: assets, reveal: reveal, fallback: fallback };
 
   var mode = read() || system();
-  if (mode === "arcade") {
+  if (mode === "arcade" && root.dataset.magazine !== "1") {
     if (assets.css && assets.js) {
       root.classList.add("kc-arcade-boot");
       setTimeout(reveal, 3000);

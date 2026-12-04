@@ -1,0 +1,10 @@
+{{- $title := .Get "title" | default "Source Trail" -}}
+<details class="mag-sources" open>
+  <summary class="mag-sources__summary">
+    <span class="mag-kicker">{{ $title }}</span>
+    <span class="mag-sources__hint">Original threads cited in this spread</span>
+  </summary>
+  <div class="mag-sources__list">
+    {{ .Inner | markdownify }}
+  </div>
+</details>

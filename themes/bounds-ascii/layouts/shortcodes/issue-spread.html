@@ -1,0 +1,35 @@
+{{- $num := .Get "num" -}}
+{{- $id := .Get "id" -}}
+{{- $kicker := .Get "kicker" -}}
+{{- $title := .Get "title" -}}
+{{- $deck := .Get "deck" -}}
+{{- $image := .Get "image" -}}
+{{- $alt := .Get "alt" -}}
+{{- $caption := .Get "caption" -}}
+{{- $count := .Get "count" -}}
+{{- $imgRes := "" -}}
+{{- with $image }}{{ $imgRes = $.Page.Resources.GetMatch . }}{{ end -}}
+<section class="mag-spread" id="{{ $id }}" aria-labelledby="spread-{{ $id }}">
+  <header class="mag-spread__header">
+    <div class="mag-spread__meta">
+      {{- with $num }}<span class="mag-spread__num" aria-hidden="true">{{ . }}</span>{{ end -}}
+      <div class="mag-spread__labels">
+        {{- with $kicker }}<span class="mag-kicker">{{ . }}</span>{{ end -}}
+        {{- with $count }}<span class="mag-spread__count">{{ . }} bookmarks</span>{{ end -}}
+      </div>
+    </div>
+    <h2 class="mag-spread__title" id="spread-{{ $id }}">{{ $title }}</h2>
+    {{- with $deck }}<p class="mag-spread__deck">{{ . }}</p>{{ end -}}
+  </header>
+
+  {{- with $imgRes -}}
+  <figure class="mag-spread__art">
+    <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt | default $title }}" loading="lazy">
+    {{- with $caption }}<figcaption>{{ . }}</figcaption>{{ end -}}
+  </figure>
+  {{- end -}}
+
+  <div class="mag-spread__content mag-prose">
+    {{ .Inner | markdownify }}
+  </div>
+</section>

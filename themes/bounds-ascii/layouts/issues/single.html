@@ -1,0 +1,104 @@
+{{ define "main" }}
+{{ partial "post-checks.html" . }}
+{{- $cover := .Resources.GetMatch "featured-image" -}}
+<article class="mag-issue" data-ui="issue_article" data-content-id="{{ path.Base .RelPermalink }}">
+  <header class="mag-masthead">
+    <div class="mag-masthead__bar">
+      <a class="mag-masthead__back" href="{{ "issues/" | relURL }}">← ALL ISSUES</a>
+      <span>{{ with .Params.issueNumber }}ISSUE {{ . }}{{ else }}ISSUE{{ end }}{{ with .Params.dateRange }} · {{ . }}{{ end }}</span>
+      <span>{{ with .Params.bookmarkCount }}{{ . }} BOOKMARKS · {{ end }}{{ .ReadingTime }} MIN READ</span>
+    </div>
+
+    <div class="mag-cover">
+      <div class="mag-cover__copy">
+        <p class="mag-cover__eyebrow">{{ with .Params.issueNumber }}BOUNDS.DEV MAGAZINE · NO. {{ . }}{{ else }}BOUNDS.DEV MAGAZINE{{ end }}</p>
+        <h1 class="mag-cover__title">{{ .Title }}</h1>
+        {{- with .Params.deck }}<p class="mag-cover__deck">{{ . }}</p>{{ end -}}
+        <div class="mag-cover__byline">
+          <span>Curated from Jesse Bounds's X Dev Bookmarks · Synthesized with AI</span>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+        </div>
+      </div>
+      {{- with $cover -}}
+      <figure class="mag-cover__art">
+        <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.Params.featuredImageAlt | default $.Title }}" loading="eager">
+        {{- with $.Params.featuredImageCaption }}<figcaption>{{ . }}</figcaption>{{ end -}}
+      </figure>
+      {{- end -}}
+    </div>
+  </header>
+
+  {{- if or .Params.editorsNote .Params.spreads -}}
+  <section class="mag-opener" aria-label="Editor's note and contents">
+    {{- with .Params.editorsNote -}}
+    <div class="mag-editors-note">
+      <h2 class="mag-kicker">EDITOR'S NOTE</h2>
+      <div class="mag-prose mag-prose--lead">
+        {{ . | markdownify }}
+      </div>
+    </div>
+    {{- end -}}
+
+    {{- with .Params.spreads -}}
+    <nav class="mag-toc" aria-label="In this issue">
+      <h2 class="mag-kicker">IN THIS ISSUE</h2>
+      <ol class="mag-toc__list">
+        {{- range . -}}
+        <li>
+          <a class="mag-toc__link" href="#{{ .id }}">
+            <span class="mag-toc__num">{{ .num }}</span>
+            <span class="mag-toc__text">
+              <span class="mag-toc__title">{{ .title }}</span>
+              {{- with .kicker }}<span class="mag-toc__sub">{{ . }}{{ with $.Params.showSpreadCounts }}{{ end }}</span>{{ end -}}
+            </span>
+          </a>
+        </li>
+        {{- end -}}
+        {{- if $.Params.hasQuickHits -}}
+        <li>
+          <a class="mag-toc__link" href="#quick-hits">
+            <span class="mag-toc__num">QH</span>
+            <span class="mag-toc__text">
+              <span class="mag-toc__title">Quick Hits &amp; Margin Notes</span>
+              <span class="mag-toc__sub">Standalone finds worth bookmarking</span>
+            </span>
+          </a>
+        </li>
+        {{- end -}}
+      </ol>
+    </nav>
+    {{- end -}}
+  </section>
+  {{- end -}}
+
+  <div class="mag-body">
+    {{ .Content }}
+  </div>
+
+  <footer class="mag-colophon">
+    <div class="mag-colophon__inner">
+      <p class="mag-kicker">COLOPHON</p>
+      <p>
+        <strong>{{ with .Params.issueNumber }}Issue {{ . }}{{ else }}{{ .Title }}{{ end }}</strong> was AI-generated from
+        {{ with .Params.bookmarkCount }}{{ . }} saved developer bookmarks{{ else }}saved developer bookmarks{{ end }}
+        {{ with .Params.dateRange }}({{ . }}){{ end }}, curated and edited before publication.
+        Every link points to its original public source.
+      </p>
+      <div class="mag-colophon__links">
+        <a href="{{ "issues/" | relURL }}">← Back to Issues</a>
+        <a href="{{ "issues/index.xml" | relURL }}">Subscribe via Issues RSS</a>
+        <a href="#top">↑ Top of Issue</a>
+      </div>
+    </div>
+  </footer>
+
+  {{- $prev := .PrevInSection -}}
+  {{- $next := .NextInSection -}}
+  {{- if or $prev $next -}}
+  <nav class="mag-pager" aria-label="Issue navigation">
+    <div>{{- with $prev }}<a href="{{ .RelPermalink }}">← Previous: {{ .Title }}</a>{{ end }}</div>
+    <div>{{- with $next }}<a href="{{ .RelPermalink }}">Next: {{ .Title }} →</a>{{ end }}</div>
+  </nav>
+  {{- end -}}
+</article>
+{{ end }}

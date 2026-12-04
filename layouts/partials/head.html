@@ -26,6 +26,8 @@
   {{- with .OutputFormats.Get "rss" }}
 <link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ $.Site.Title }}">
   {{- end -}}
+{{- else if eq .Section "issues" -}}
+<link rel="alternate" type="application/rss+xml" href="{{ "issues/index.xml" | relURL }}" title="Issues · {{ .Site.Title }}">
 {{- end -}}
 
 {{- /* CSS via Hugo pipeline: minify + fingerprint (SRI). main.css is light and dark; theme-init.js
@@ -38,6 +40,12 @@
 {{- /* /arcade/: the cabinet is a dark arcade screen in every theme. */ -}}
 {{- if eq .Section "arcade" }}
   {{- with resources.Get "css/arcade-cabinet.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
+{{- end -}}
+{{- /* /issues/: custom light & dark editorial magazine theme. */ -}}
+{{- if eq .Section "issues" }}
+  {{- with resources.Get "css/issues.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
   {{- end }}
 {{- end -}}
@@ -56,7 +64,7 @@
 {{- $imageHeight := 0 -}}
 {{- $imageAlt := .Params.socialImageAlt | default $socialTitle -}}
 {{- $hero := false -}}
-{{- if in (slice "writing" "photo") (partial "kind.html" .) }}{{ $hero = .Resources.GetMatch "featured-image" }}{{ end -}}
+{{- if in (slice "writing" "photo" "issue") (partial "kind.html" .) }}{{ $hero = .Resources.GetMatch "featured-image" }}{{ end -}}
 {{- with .Params.images -}}
   {{- $imagePath := index . 0 -}}
   {{- with $.Resources.GetMatch $imagePath -}}
@@ -113,11 +121,11 @@
 <meta name="twitter:image:alt" content="{{ $imageAlt }}">
 {{- end }}
 
-{{- /* BlogPosting structured data for posts. */ -}}
-{{- if and .IsPage (eq .Section "posts") -}}
+{{- /* BlogPosting / Article structured data for posts and issues. */ -}}
+{{- if and .IsPage (in (slice "posts" "issues") .Section) -}}
   {{- $schema := dict
     "@context" "https://schema.org"
-    "@type" "BlogPosting"
+    "@type" (cond (eq .Section "issues") "Article" "BlogPosting")
     "headline" .Title
     "description" $description
     "url" .Permalink

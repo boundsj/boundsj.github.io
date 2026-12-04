@@ -27,3 +27,21 @@
   </section>
   {{- end }}
 </div>
+{{- $issues := where .site.Site.RegularPages "Section" "issues" -}}
+{{- with (first 1 $issues.ByDate.Reverse) -}}
+  {{- $latestIssue := index . 0 -}}
+<section class="kc-issue-callout tui-panel" data-ui="home_issue" aria-labelledby="door-issues">
+  <h2 class="tui-panel__title" id="door-issues"><span aria-hidden="true">~/</span>issues</h2>
+  <div class="kc-issue-callout__body">
+    <div class="kc-issue-callout__copy">
+      <p class="kc-issue-callout__kicker">{{ with $latestIssue.Params.issueNumber }}Issue {{ . }}{{ else }}Latest Issue{{ end }}{{ with $latestIssue.Params.dateRange }} · {{ . }}{{ end }}{{ with $latestIssue.Params.bookmarkCount }} · {{ . }} bookmarks synthesized{{ end }}</p>
+      <p class="kc-issue-callout__title"><a href="{{ $latestIssue.RelPermalink }}" data-nav="issues">{{ $latestIssue.Title }}</a></p>
+      {{- with $latestIssue.Description }}<p class="kc-issue-callout__desc">{{ . }}</p>{{ end }}
+    </div>
+    <div class="kc-issue-callout__actions">
+      <a class="kc-btn" href="{{ $latestIssue.RelPermalink }}" data-nav="issues">read issue <span aria-hidden="true">→</span></a>
+      <a class="kc-issue-callout__all" href="{{ "issues/" | relURL }}" data-nav="issues">all issues ({{ len $issues }})</a>
+    </div>
+  </div>
+</section>
+{{- end -}}

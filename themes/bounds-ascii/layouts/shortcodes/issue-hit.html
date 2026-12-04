@@ -1,0 +1,16 @@
+{{- $kicker := .Get "kicker" -}}
+{{- $title := .Get "title" -}}
+{{- $author := .Get "author" -}}
+{{- $href := .Get "href" -}}
+<article class="mag-hit">
+  {{- with $kicker }}<p class="mag-kicker">{{ . }}</p>{{ end -}}
+  <h3 class="mag-hit__title">
+    {{- if $href -}}
+      <a href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $title }} <span class="mag-ext" aria-hidden="true">↗</span></a>
+    {{- else -}}
+      {{ $title }}
+    {{- end -}}
+  </h3>
+  <div class="mag-hit__body">{{ .Inner | markdownify }}</div>
+  {{- with $author }}<p class="mag-hit__author">{{ . }}</p>{{ end -}}
+</article>

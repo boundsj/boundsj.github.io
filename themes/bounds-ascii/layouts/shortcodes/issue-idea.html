@@ -1,0 +1,7 @@
+{{- $title := .Get "title" | default "Worth Trying & Build Ideas" -}}
+<aside class="mag-idea" aria-label="{{ $title }}">
+  <p class="mag-kicker">{{ $title }}</p>
+  <div class="mag-idea__body">
+    {{ .Inner | markdownify }}
+  </div>
+</aside>

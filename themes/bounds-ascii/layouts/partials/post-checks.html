@@ -7,7 +7,7 @@
          a GIF/SVG hero) is a warning, by Jesse's call: it shouldn't block a deploy.
        Bot limericks (category "generated") are legacy and exempt. */ -}}
 {{- $kind := partial "kind.html" . -}}
-{{- if in (slice "writing" "photo") $kind -}}
+{{- if in (slice "writing" "photo" "issue") $kind -}}
 {{- $errors := slice -}}
 {{- $warnings := slice -}}
 
@@ -15,7 +15,7 @@
 {{- if not (strings.TrimSpace (.Params.description | default "")) -}}
   {{- $warnings = $warnings | append "no `description` (search results and social previews fall back to the generic site blurb)" -}}
 {{- end -}}
-{{- if not .Params.tags }}{{ $warnings = $warnings | append "no `tags`" }}{{ end -}}
+{{- if and (ne $kind "issue") (not .Params.tags) }}{{ $warnings = $warnings | append "no `tags`" }}{{ end -}}
 {{- if and (eq $kind "photo") (not (strings.TrimSpace (.Summary | plainify))) -}}
   {{- $warnings = $warnings | append "no caption before `<!--more-->`" -}}
 {{- end -}}
@@ -44,7 +44,7 @@
 {{- $heroType := "" -}}
 {{- with $hero -}}
   {{- $heroType = .MediaType.SubType -}}
-  {{- if and (eq $kind "writing") (not $.Params.featuredImageAlt) -}}
+  {{- if and (in (slice "writing" "issue") $kind) (not $.Params.featuredImageAlt) -}}
     {{- $warnings = $warnings | append "the hero image has no `featuredImageAlt` (screen readers get the post title instead)" -}}
   {{- end -}}
   {{- if eq $heroType "gif" -}}

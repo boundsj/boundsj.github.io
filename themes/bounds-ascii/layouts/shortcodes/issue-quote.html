@@ -1,0 +1,10 @@
+{{- $by := .Get "by" -}}
+{{- $href := .Get "href" -}}
+<blockquote class="mag-quote">
+  <p>{{ .Inner | markdownify }}</p>
+  {{- with $by -}}
+  <footer>
+    — {{ if $href }}<a href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ . }}</a>{{ else }}{{ . }}{{ end }}
+  </footer>
+  {{- end -}}
+</blockquote>

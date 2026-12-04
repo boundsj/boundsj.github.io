@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.LanguageCode | default "en" }}" data-magazine="1">
+<head>
+{{ partial "head.html" . }}
+{{ partial "google-analytics.html" . }}
+</head>
+<body class="mag-page" data-kind="{{ partial "kind.html" . }}" data-content-group="{{ partial "content-group.html" . }}">
+  <a class="kc-skip" href="#main">[ skip to content ]</a>
+  {{ partial "header.html" . }}
+  <main id="main" class="mag-main" tabindex="-1">
+    <div class="mag-shell">
+      {{ block "main" . }}{{ end }}
+    </div>
+  </main>
+  {{ partial "footer.html" . }}
+  {{ partial "scripts.html" . }}
+</body>
+</html>
