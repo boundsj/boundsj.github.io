@@ -5,10 +5,8 @@
      node scripts/sprites.mjs --check  # exit 1 if the committed output is stale (make check)
 
    Writes, both generated and committed (like the GIF-hero WebPs, so Pages needs nothing new):
-     themes/bounds-ascii/assets/sprites.svg   one <symbol> per frame: spr-<name>-<frame> (the face)
-                                              and sil-<name>-<frame> (a one-path silhouette for
-                                              depth layers). Hugo fingerprints it; pages point at
-                                              it with <use href="<sheet>#spr-typist-0">.
+     themes/bounds-ascii/assets/sprites.svg   one <symbol> per frame, spr-<name>-<frame>.
+                                              Hugo fingerprints it for cabinet <use> references.
      themes/bounds-ascii/assets/sprites.json  the same rectangles for canvas drawing.
 
    Each sprite is a few shape calls on a small pixel grid. Pixel letters:
@@ -18,7 +16,7 @@
    become translucent white and black overlays, so recoloring with CSS still works.
    In the sheet, variable fills are written as style="fill:var(--x)" (not a fill="var(...)"
    attribute) and the body as fill="currentColor", so external <use> works across browsers.
-   No dependencies. Ported from docs/proposals/arcade-theme-preview/sprites.js. */
+   No dependencies. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -95,31 +93,6 @@ const S = {
     g.poly([[13, 0], [17, 8], [26, 17], [26, 22], [18, 19], [8, 19], [0, 22], [0, 17], [9, 8]], "#");
     g.ell(13, 9.5, 2.2, 3.4, "k").rect(12, 7, 1, 2, "w");
   }, 1],
-  /* Chomp: the site's block cursor, grown hungry and pleased about it. A very round block (a
-     squircle, still not a circle) with a big bright eye, a blushing cheek and a mouth that turns
-     up at the corner. Open-mouthed it beams; mid-chew the eye squints shut in a happy arc. */
-  chomp: [28, 28, (g, f) => {
-    g.box(1, 1, 26, 26, 10.5, "#");
-    if (f) {
-      g.line(29, 18.5, 14, 17, 1.9, ".").line(14, 17, 11.6, 14.6, 1.9, ".");
-      g.line(12, 9.5, 14.5, 7, 1.7, "k").line(14.5, 7, 17, 9.5, 1.7, "k");
-    } else {
-      g.poly([[11.5, 16], [29, 7], [29, 25.5]], ".").line(11.8, 16, 10.4, 14.2, 1.8, ".");
-      g.ell(14.5, 8.2, 2.9, 3.3, "k").rect(13, 6, 2, 2, "w").rect(16, 9, 1, 1, "w");
-    }
-    g.ell(7.5, 18.9, 3, 2.2, "r");
-  }, 2],
-  /* The chasers are software bugs: antennae, six legs, eyes that look where they are going. */
-  bug: [28, 28, (g, f) => {
-    const a = f ? 1 : 0;
-    g.line(10, 7, 5 + a, 1.5, 1.8, "#").ell(5 + a, 1.6, 1.7, 1.7, "#").line(18, 7, 23 - a, 1.5, 1.8, "#").ell(23 - a, 1.6, 1.7, 1.7, "#");
-    [[4, 12, 0.5, 9 + a], [3.5, 17, 0, 17 - a], [5, 21, 1.5, 25 - a]].forEach((l) => {
-      g.line(l[0], l[1], l[2], l[3], 2, "#").line(28 - l[0], l[1], 28 - l[2], l[3], 2, "#");
-    });
-    g.ell(14, 15.5, 10.5, 10.5, "#").rect(13.5, 18, 1, 8, "D");
-    g.ell(9.5, 12.5, 3.3, 3.8, "w").ell(18.5, 12.5, 3.3, 3.8, "w");
-    g.rect(f ? 8 : 10, 12, 2, 3, "k").rect(f ? 17 : 19, 12, 2, 3, "k");
-  }, 2],
   /* The mystery saucer that crosses the top: the Deadline. */
   deadline: [40, 18, (g) => {
     g.ell(20, 7.5, 9, 7, "#").ell(20, 7, 6, 4.2, "k").rect(16, 5, 2, 1, "w");
@@ -127,41 +100,14 @@ const S = {
     [5, 12, 19, 26, 33].forEach((x) => g.rect(x, 11, 2, 2, "w"));
     g.box(11, 15, 5, 3, 1, "#").box(24, 15, 5, 3, 1, "#");
   }, 1],
-  pellet: [6, 6, (g) => { g.ell(3, 3, 3, 3, "#"); }, 1],
-  power: [12, 12, (g) => { g.ell(6, 6, 6, 6, "#").rect(3, 3, 2, 2, "w"); }, 1],
-  /* Bonus items. */
-  coffee: [24, 26, (g) => {
-    g.line(7, 6, 9, 3, 1.6, "#").line(9, 3, 7, 0, 1.6, "#").line(13, 6, 15, 3, 1.6, "#").line(15, 3, 13, 0, 1.6, "#");
-    g.ell(18.5, 15.5, 5.2, 5.2, "#").ell(19, 15.5, 2.6, 2.6, ".");
-    g.box(2, 8, 16, 15, 4, "#").box(4, 9.5, 12, 3, 1.5, "k");
-    g.box(0, 23, 20, 3, 1.5, "#");
-  }, 1],
   floppy: [24, 24, (g) => {
     g.box(0, 0, 24, 24, 2.5, "#").poly([[20, 0], [24, 0], [24, 4]], ".");
     g.rect(6, 0, 11, 8, "w").rect(13, 1, 3, 6, "k");
     g.box(4, 12, 16, 12, 1, "w").rect(6, 15, 12, 1, "k").rect(6, 18, 12, 1, "k").rect(6, 21, 7, 1, "k");
   }, 1],
-  duck: [28, 24, (g) => {
-    g.poly([[0, 9], [6, 13], [3, 18]], "#");
-    g.ell(13, 16, 12, 7.8, "#").ell(19.5, 7, 6.2, 6.2, "#");
-    g.box(24, 6.5, 4, 3.5, 1.2, "r").rect(20, 5, 2, 2, "k").ell(11, 16.5, 5, 3, "D");
-  }, 1],
-  camera: [30, 24, (g) => {
-    g.box(3, 2, 5, 4, 1, "#").box(10, 0, 10, 6, 2, "#").box(0, 4, 30, 20, 3.5, "#");
-    g.ell(15, 14, 7.6, 7.6, "w").ell(15, 14, 5.6, 5.6, "k").rect(12, 11, 2, 2, "w").rect(23, 7, 4, 3, "w");
-  }, 1],
-  cherry: [26, 26, (g) => {
-    g.line(8, 15, 15, 3, 1.8, "g").line(19, 15, 15, 3, 1.8, "g").ell(19.5, 3.5, 4.2, 2.3, "g");
-    g.ell(7, 19, 6.6, 6.6, "#").ell(19, 19.5, 6.2, 6.2, "#").rect(4, 16, 2, 2, "w").rect(16, 17, 2, 2, "w");
-  }, 1],
   heart: [22, 20, (g) => {
     g.ell(6, 6, 6, 6, "#").ell(16, 6, 6, 6, "#").poly([[0.4, 8], [21.6, 8], [11, 20.5]], "#").rect(4, 3, 2, 2, "w");
   }, 1],
-  coin: [20, 20, (g, f) => {
-    if (f) { g.box(8, 0, 4, 20, 2, "#"); return; }
-    g.ell(10, 10, 10, 10, "#").ell(10, 10, 7.4, 7.4, "D").ell(10, 10, 6.2, 6.2, "#").box(9, 5, 2, 10, 1, "D");
-  }, 2],
-  star: [9, 9, (g) => { g.rect(4, 0, 1, 9, "#").rect(0, 4, 9, 1, "#").rect(3, 3, 3, 3, "#"); }, 1],
   puff: [24, 24, (g) => {
     for (let i = 0; i < 8; i++) {
       const t = i * Math.PI / 4, c = Math.cos(t), s = Math.sin(t);
@@ -218,7 +164,6 @@ function layers(name, frame) {
     fills,
     hi: rects(g.w, g.h, (x, y) => hi.has(x + "," + y)),
     sh: rects(g.w, g.h, (x, y) => sh.has(x + "," + y)),
-    all: rects(g.w, g.h, (x, y) => g.at(x, y) !== "."),
   };
 }
 
@@ -238,8 +183,7 @@ function build() {
       const box = ` viewBox="0 0 ${w} ${h}"`;
       symbols += `<symbol id="spr-${name}-${f}"${box}>` +
         Object.keys(l.fills).map((ch) => `<path ${PAINT[ch]} d="${path(l.fills[ch])}"/>`).join("") +
-        `<path fill="#fff" fill-opacity=".34" d="${path(l.hi)}"/><path fill="#000" fill-opacity=".26" d="${path(l.sh)}"/></symbol>\n` +
-        `<symbol id="sil-${name}-${f}"${box}><path fill="currentColor" d="${path(l.all)}"/></symbol>\n`;
+        `<path fill="#fff" fill-opacity=".34" d="${path(l.hi)}"/><path fill="#000" fill-opacity=".26" d="${path(l.sh)}"/></symbol>\n`;
     }
     data.sprites[name] = { w, h, frames };
   }

@@ -30,12 +30,11 @@
 <link rel="alternate" type="application/rss+xml" href="{{ "issues/index.xml" | relURL }}" title="Issues · {{ .Site.Title }}">
 {{- end -}}
 
-{{- /* CSS via Hugo pipeline: minify + fingerprint (SRI). main.css is light and dark; theme-init.js
-       disables it (#kc-css) while the arcade theme's own stylesheet applies. */ -}}
+{{- /* Minify and fingerprint the shared light and dark stylesheet. */ -}}
 {{- $css := resources.Get "css/main.css" -}}
 {{- with $css -}}
   {{- $css = . | minify | fingerprint -}}
-<link id="kc-css" rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{- end -}}
 {{- /* /arcade/: the cabinet is a dark arcade screen in every theme. */ -}}
 {{- if eq .Section "arcade" }}

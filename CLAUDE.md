@@ -52,8 +52,8 @@ This repository uses unified AI instructions:
 
 ## Hugo-Specific
 
-- Active theme: bounds-ascii, with three site themes: light, dark (production `main.css`) and arcade (`arcade.css` + `js/arcade.js`, loaded only for arcade; see AGENTS.md); LoveIt is retained but not active and must not be edited
-- Arcade only: display font Jersey 25 at 18 px and up; motion gated on `data-motion="on"` with a pause button
+- The active bounds-ascii theme supports light and dark in `main.css`. Leave the inactive LoveIt theme untouched.
+- Reserve Jersey 25 for the standalone `/arcade/` cabinet at 18 px and up. See AGENTS.md for the lazy game loader.
 - Override pattern: root layouts/ take precedence over theme layouts/
 - Build: Always use --cleanDestinationDir
 - GitHub Pages: Hugo Extended 0.154.5; newer local Hugo currently warns about languageCode deprecation

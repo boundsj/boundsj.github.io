@@ -1,6 +1,4 @@
-{{- /* Inline before body paint; shared with the interactive theme picker. The arcade theme's
-       fingerprinted files are named here so a saved arcade choice can load them before paint. */ -}}
-{{- $arcade := partialCached "arcade-assets.html" . "arcade-assets" -}}
+{{- /* Apply the saved or system theme before body paint. */ -}}
 {{- with resources.Get "js/theme-init.js" | minify -}}
-<script>window.boundsArcadeAssets={{ $arcade | jsonify | safeJS }};{{ .Content | safeJS }}</script>
+<script>{{ .Content | safeJS }}</script>
 {{- end -}}

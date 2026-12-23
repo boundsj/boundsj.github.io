@@ -1,8 +1,7 @@
 /* ============================================================================
    bounds.dev — Issues Magazine Theme (issues.css)
    Bespoke editorial news-magazine stylesheet for /issues/.
-   Light mode is default; dark and arcade modes both resolve to the dark
-   magazine edition via :root.crt (set pre-paint by theme-init.js).
+   Light is the default. The pre-paint .crt class selects the dark edition.
    ============================================================================ */
 
 :root[data-magazine="1"] {
@@ -31,7 +30,7 @@
   color-scheme: light;
 }
 
-/* Dark magazine edition applies to both Dark and Arcade site themes. */
+/* Dark magazine edition. */
 :root[data-magazine="1"].crt {
   --mag-bg: #121210;
   --mag-surface: #1A1916;
@@ -48,11 +47,6 @@
   --mag-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.32);
 
   color-scheme: dark;
-}
-
-/* Keep the header's theme pill indicator aligned on "arc" while rendering the dark magazine. */
-:root[data-magazine="1"][data-theme="arcade"] .kc-theme-control {
-  --theme-step: 2;
 }
 
 /* ---------- PAGE CHROME INTEGRATION ---------- */

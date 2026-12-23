@@ -2,10 +2,8 @@
    bounds.dev — the /arcade/ cabinet (Bounds Invaders). Loaded on /arcade/ only, in every theme:
    the cabinet is always a dark Arcade Night screen. Under light and dark the page around it is the
    normal site, so every rule is scoped to #cabinet and also overrides the production rules
-   that would otherwise reach into it (button brackets, heading case, link hovers). Rules hang off
-   the #cabinet id so they also outrank arcade.css's scoped base rules (h2, p, .kc-btn) under the
-   arcade theme, where arcade.css adds the motion. Nothing here moves.
-   Palette: the Arcade Night tokens (see arcade.css); every text pair passes 4.5:1.
+   that would otherwise reach into it (button brackets, heading case, link hovers).
+   The cabinet defines its own Arcade Night palette. Keep text contrast at least 4.5:1.
    ============================================================================ */
 @font-face { font-family: 'Jersey 25'; font-style: normal; font-weight: 400; font-display: swap;
   src: url('../fonts/jersey-25-latin-400.woff2') format('woff2'); }
@@ -63,7 +61,6 @@
   filter: drop-shadow(calc(var(--s, 1) * .34px) calc(var(--s, 1) * .34px) 0 var(--side)) drop-shadow(calc(var(--s, 1) * .34px) calc(var(--s, 1) * .34px) 0 var(--side)) drop-shadow(calc(var(--s, 1) * .34px) calc(var(--s, 1) * .5px) 0 var(--side)); }
 #cabinet .spr { position: relative; display: block; width: calc(var(--w) * var(--s, 1) * 1px); height: calc(var(--h) * var(--s, 1) * 1px); }
 #cabinet .spr__f { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
-#cabinet .spr__f1 { opacity: 0; }
 #cabinet .kc-extrude { text-shadow:
   calc(var(--hx) * .125) calc(var(--hy) * .125) 0 var(--title-edge), calc(var(--hx) * .25) calc(var(--hy) * .25) 0 var(--title-edge),
   calc(var(--hx) * .375) calc(var(--hy) * .375) 0 var(--title-edge), calc(var(--hx) * .5) calc(var(--hy) * .5) 0 var(--title-edge),
@@ -79,9 +76,8 @@
   border: 2px solid var(--bd); border-radius: var(--r-ui); background: var(--surface); color: var(--text);
   font: 400 22px/1.1 var(--font-display); letter-spacing: .04em; text-decoration: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; box-shadow: 0 4px 0 var(--key-edge);
+  transform: none; transition: none;
 }
-/* Light and dark keep the cabinet still; the arcade theme adds its keycap motion (arcade.css). */
-:root:not([data-theme="arcade"]) #cabinet .kc-btn { transform: none; transition: none; }
 #cabinet .kc-btn::before, #cabinet .kc-btn::after { content: none; }
 #cabinet .kc-btn:hover { background: var(--well); color: var(--text); }
 #cabinet .kc-btn:active { box-shadow: 0 1px 0 var(--key-edge); }

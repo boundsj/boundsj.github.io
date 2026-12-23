@@ -193,24 +193,26 @@ class SiteContracts(unittest.TestCase):
                             self.assertEqual(getattr(image, "n_frames", 1), 1)
         self.assertGreater(checked, 0, "No animated heroes exercised")
 
-    def test_every_page_offers_the_three_way_theme_control_in_the_header(self):
+    def test_every_page_offers_light_and_dark_in_the_header(self):
         for path in PUBLIC.rglob("*.html"):
             page = Page(path)
             if not page.meta.get("viewport"):
                 continue  # alias redirects
             with self.subTest(page=str(path.relative_to(PUBLIC))):
                 modes = [b.get("data-theme-mode") for b in page.header_buttons if b.get("data-theme-mode")]
-                self.assertEqual(modes, ["light", "dark", "arcade"])
+                self.assertEqual(modes, ["light", "dark"])
+                self.assertEqual([b["data-theme-mode"] for b in page.header_buttons
+                                  if b.get("data-theme-mode") and b.get("aria-pressed") == "true"], ["light"])
                 for b in page.header_buttons:
                     if b.get("data-theme-mode"):
                         self.assertEqual(b.get("type"), "button")
                         self.assertIn(b.get("aria-pressed"), ("true", "false"))
                         self.assertTrue(b.get("aria-label"))
 
-    def test_arcade_files_load_only_for_the_arcade_theme(self):
-        """Light/dark markup never links the arcade stylesheet, script, sprites or display font;
-        only /arcade/ (whose cabinet is arcade-styled in every theme) links its cabinet sheet and
-        shows sprites. The arcade theme's own files are named for the pre-paint script only."""
+    def test_cabinet_assets_are_confined_to_the_game_page(self):
+        """Only the standalone cabinet uses the game loader, cabinet styles and sprites."""
+        for pattern in ("css/arcade.*.css", "js/arcade.*.js", "js/games/squash.*.js"):
+            self.assertFalse(list(PUBLIC.glob(pattern)), pattern)
         checked = 0
         for path in PUBLIC.rglob("*.html"):
             page = Page(path)
@@ -218,12 +220,17 @@ class SiteContracts(unittest.TestCase):
                 continue
             arcade_page = path == PUBLIC / "arcade/index.html"
             with self.subTest(page=str(path.relative_to(PUBLIC))):
+                html = path.read_text()
+                for marker in ("boundsArcadeAssets", "kc-arcade-boot", "kc-arcade-css"):
+                    self.assertNotIn(marker, html)
                 self.assertFalse([s for s in page.scripts if "/js/arcade" in s or "/js/fx" in s])
+                self.assertEqual(any("/js/bundle-arcade." in s for s in page.scripts), arcade_page)
+                self.assertTrue(any("/css/main." in s for s in page.stylesheets))
                 sheets = [s for s in page.stylesheets if "arcade" in s]
                 self.assertEqual(sheets and [s.split("/")[-1].split(".")[0] for s in sheets],
                                  ["arcade-cabinet"] if arcade_page else [])
-                if not arcade_page:
-                    self.assertFalse(page.uses, "sprites appear only on /arcade/ (and from arcade JS)")
+                self.assertEqual(bool(page.uses), arcade_page)
+                self.assertEqual(bool(page.game_srcs), arcade_page)
                 checked += 1
         self.assertGreater(checked, 0)
 
@@ -243,9 +250,6 @@ class SiteContracts(unittest.TestCase):
                 checked += 1
         self.assertGreater(checked, 0, "No sprites referenced")
         self.assertEqual(len(ids), 1, "Pages should share one fingerprinted sheet")
-        # The arcade theme's script builds sprites from the same sheet (named in its config).
-        config = next(PUBLIC.glob("js/arcade.min.*.js")).read_text()
-        self.assertIn(next(iter(ids)), config)
 
     def test_games_load_lazily_and_never_through_script_src(self):
         games = set()
@@ -260,7 +264,8 @@ class SiteContracts(unittest.TestCase):
                     games.add(src)
         self.assertTrue(games, "No lazy game found")
         arcade = Page(PUBLIC / "arcade/index.html")
-        self.assertTrue(arcade.game_srcs, "/arcade/ has a game")
+        self.assertEqual(len(arcade.game_srcs), 1)
+        self.assertIn("/js/games/invaders.", arcade.game_srcs[0])
         self.assertTrue(arcade.meta.get("description"))
         self.assertTrue(arcade.meta.get("og:title"))
 
@@ -278,8 +283,7 @@ class SiteContracts(unittest.TestCase):
             page = Page(path)
             with self.subTest(page=str(path.relative_to(PUBLIC))):
                 self.assertNotIn("/arcade/", page.headings, "/arcade/ is never listed as an entry")
-                if path != PUBLIC / "index.html":  # home links to it from the hero only
-                    self.assertNotIn("/arcade/", page.links)
+                self.assertNotIn("/arcade/", page.links)
         self.assertIn("/arcade/</loc>", (PUBLIC / "sitemap.xml").read_text())
 
 
