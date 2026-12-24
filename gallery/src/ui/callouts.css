@@ -1,0 +1,23 @@
+.callouts { position: absolute; inset: 0; }
+.callout {
+  --bus: var(--ink);
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+}
+.callout i { position: absolute; }
+.callout .dot { left: -0.2rem; top: -0.2rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--bus); box-shadow: 0 0 0 1px rgb(var(--shade) / 0.35), 0 0 0.5rem rgb(var(--shade) / 0.5); }
+.callout .stem, .callout .rule { height: 1px; background: rgb(245 245 247 / 0.75); opacity: var(--words); }
+.callout .stem { left: 0; top: -0.5px; width: var(--length); transform-origin: 0 50%; transform: rotate(var(--angle)) translateX(0.3rem) scaleX(calc(1 - 0.3rem / var(--length))); }
+.callout .rule { left: var(--x); top: calc(var(--y) - 0.5px); width: 1.4rem; }
+.callout[data-side='left'] .rule { margin-left: -1.4rem; }
+.callout .words { position: absolute; left: calc(var(--x) + 1.95rem); top: calc(var(--y) - 0.7em); width: max-content; max-width: 19rem; font-size: var(--t-m); line-height: 1.4; opacity: var(--words); }
+.callout[data-side='left'] .words { left: auto; right: calc(1.95rem - var(--x)); text-align: right; }
+/* The letters carry their own shade. A cloud behind them would look like a stain on bright metal. */
+.callout b, .callout span { display: block; text-shadow: var(--halo); }
+.callout[data-ink='dark'] { color: #0b0b0d; }
+.callout[data-ink='dark'] .stem, .callout[data-ink='dark'] .rule { background: rgb(11 11 13 / 0.75); }
+.callout[data-ink='dark'] b, .callout[data-ink='dark'] span { color: inherit; text-shadow: 0 0 0.5em rgb(226 229 236 / 0.4); }
+.callout b { font-weight: 450; }
+.callout span { font-size: var(--t-s); font-weight: 450; text-wrap: balance; }

@@ -1,0 +1,18 @@
+{
+ "note": "Artwork of the logic board, written by assets/blender/board_art.py from the same table that places the parts.",
+ "top": "textures/board_top.png",
+ "bottom": "textures/board_bottom.png",
+ "pixels": 8192,
+ "span_mm": 176.0,
+ "origin_mm": {
+  "x": -88.0,
+  "z": -89.1
+ },
+ "uv": "u = (x + 88) / 176, v = (z + 89.1) / 176, v pointing down the image; x and z in world millimetres. Both sides are drawn as seen from above, so the underside is not mirrored.",
+ "channels": {
+  "r": "copper under the solder mask, 0 to 255 coverage",
+  "g": "bare gold: pads, test points, screw lands",
+  "b": "white silkscreen"
+ },
+ "colour_space": "linear data"
+}

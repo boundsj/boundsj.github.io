@@ -1,0 +1,41 @@
+.nav {
+  position: absolute;
+  top: calc(var(--my) - 0.4rem);
+  left: calc(var(--mx) - 0.6rem);
+  will-change: transform, opacity;
+}
+.nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--my)) -18rem -5rem calc(-1 * var(--mx));
+  background: radial-gradient(ellipse 100% 100% at 0% 0%, rgb(var(--shade) / 0.68), rgb(var(--shade) / 0.56) 38%, rgb(var(--shade) / 0.22) 70%, transparent);
+}
+/* In a narrow window it takes a second line, and leaves the right to the performance figures. */
+.nav .row { display: flex; flex-wrap: wrap; gap: 0 0.5rem; max-width: calc(100vw - 2 * var(--mx) - 27rem); }
+.nav .row button { padding: 0.35rem 0.6rem; color: var(--ink-2); white-space: nowrap; transition: color 0.3s; }
+.nav .row button:hover, .nav .row button:focus-visible, .nav .row .home, .nav .row button[aria-current='page'], .nav .row button[aria-expanded='true'] { color: var(--ink); }
+.nav .row .home { margin-right: 0.9rem; }
+.nav kbd { margin-left: 0.4rem; opacity: 0.8; }
+
+.mixer { position: absolute; top: 100%; right: 0; width: 17rem; padding: 0.9rem 0.6rem 0; }
+.mixer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2rem -5rem -4rem;
+  background: radial-gradient(closest-side, rgb(var(--shade) / 0.72), rgb(var(--shade) / 0.6) 45%, rgb(var(--shade) / 0.24) 75%, transparent);
+}
+.mixer label { display: grid; grid-template-columns: 5.6rem 1fr; align-items: center; height: 1.9rem; }
+.mixer input {
+  --level: 1;
+  appearance: none;
+  height: 1.4rem;
+  margin: 0;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left center / calc(var(--level) * 100%) 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) left center / 100% 1px no-repeat;
+}
+.mixer input::-webkit-slider-thumb { appearance: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--ink); }
+.mixer button { margin-top: 0.4rem; padding: 0.3rem 0; color: var(--ink-2); }
+.mixer button:hover { color: var(--ink); }

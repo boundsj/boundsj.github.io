@@ -1,4 +1,5 @@
 .DS_Store
+/.agent-artifacts/
 .vscode
 .claude/settings.local.json
 .claude/settings.json

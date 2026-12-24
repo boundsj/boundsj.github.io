@@ -1,0 +1,8 @@
+{{- /* The header and status bar share visibility and order. */ -}}
+{{- $links := slice -}}
+{{- $showGallery := and .Site.Params.gallery.enabled (fileExists "gallery/dist/index.html") -}}
+{{- range .Site.Menus.main -}}
+  {{- if and (eq .Identifier "gallery") (not $showGallery) }}{{ continue }}{{ end -}}
+  {{- $links = $links | append (dict "Identifier" .Identifier "Name" .Name "URL" (.URL | relURL)) -}}
+{{- end -}}
+{{- return $links -}}

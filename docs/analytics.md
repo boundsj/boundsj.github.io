@@ -27,19 +27,19 @@ Property: `G-LT0HKHY2J5` (`config.toml` → `params.analytics.google.id`). This 
 
 | Field | Set by | Values |
 | --- | --- | --- |
-| `content_group` | `gtag('config')` on every page | `home`, `writing`, `photos`, `bots`, `archive`, `about`, `taxonomy`, `error`, `page` |
+| `content_group` | `gtag('config')` on every page | `home`, `writing`, `gallery`, `photos`, `bots`, `archive`, `about`, `taxonomy`, `error`, `page` |
 | user property `site_theme` | `gtag('set', 'user_properties')` before `config` and whenever the applied theme changes through the control, seasonal cutoff or system appearance | `light`, `dark` or `holiday`. Without a saved choice, holiday applies through January 1, 2027 in local time. Before the first report, saved `green`, `amber`, `crt` and `arcade` map to `dark`, and `paper` maps to `light`. |
 
-`content_group` is passed to `gtag('config')`, so gtag attaches it to **every** event on the page (`page_view`, every custom event below, and Enhanced Measurement events like `scroll`), not just the page view. Any event can therefore be broken down by channel. It comes from `themes/bounds-ascii/layouts/partials/content-group.html` (also on `<body data-content-group>`). Single posts follow their channel: `photos` category → `photos`; `generated` → `bots`; any other category → `writing`.
+`content_group` is passed to `gtag('config')`, so gtag attaches it to **every** event on the page (`page_view`, every custom event below, and Enhanced Measurement events like `scroll`), not just the page view. Any event can therefore be broken down by channel. On Hugo pages it comes from `themes/bounds-ascii/layouts/partials/content-group.html` (also on `<body data-content-group>`). Single posts follow their channel: `photos` category → `photos`; `generated` → `bots`; any other category → `writing`.
 
 ## Events
 
-There are 12 custom events. All names and parameters are snake_case. Reused parameters mean the same thing in every event.
+The Hugo site has 12 custom events. The [Gallery](#gallery) has separate simulator events. All names and parameters are snake_case. Reused parameters mean the same thing in every event.
 
 | Event | Fires on | Parameters |
 | --- | --- | --- |
 | `select_content` (GA4 recommended) | Choosing a specific post: listing rows, the latest-post title or hero, writing entries, older/newer links, the lightbox's "open post", and links to `/posts/<slug>/` inside article text | `content_type` (`writing`, `photo`, `bots`, or `post` when a link inside article text doesn't say), `content_id` (post slug), `ui_location` |
-| `nav_click` | Index-level navigation: header nav, status-bar footer, channel chips, back links, door buttons, 404 buttons, tag/category chips, "all posts", pager, "↑ top", other internal links | `nav_item` (`home`, `writing`, `photos`, `posts`, `about`, `bots`, `tags`, `categories`, `top`, `page`), `ui_location` |
+| `nav_click` | Index-level navigation: header nav, status-bar footer, channel chips, back links, door buttons, 404 buttons, tag/category chips, "all posts", pager, "↑ top", other internal links | `nav_item` (`home`, `writing`, `issues`, `gallery`, `photos`, `posts`, `about`, `bots`, `tags`, `categories`, `top`, `page`), `ui_location` |
 | `theme_change` | A theme control press that changes the applied theme | `theme_from`, `theme_to` (`light`, `dark` or `holiday`) |
 | `outbound_click` | A link to another site, except the social profiles | `link_domain` (no `www.`), `link_path`, `ui_location` |
 | `social_click` | GitHub, X/Twitter, LinkedIn profile links | `social_network` (`github`, `x`, `linkedin`), `ui_location` |
@@ -58,6 +58,32 @@ There are 12 custom events. All names and parameters are snake_case. Reused para
 **Read depth.** The reference is the article body (`.post-content`), not the page. Progress is `(viewport bottom − body top) / body height`, clamped to 0–100%. 100% means the bottom of the body has reached the bottom of the viewport. A post that fits on one screen reports every milestone at load. `engaged_seconds` counts only time with the tab visible.
 
 **Video.** `video_trigger` is `user` when the play happened during a user activation (the native controls, a click or a key), and `autoplay` otherwise. The cmux post's demo video autoplays, so its plays mostly show up as `autoplay`. If a video starts before the deferred script loads, its first play isn't reported.
+
+## Gallery
+
+GitHub Pages serves [Gallery](https://www.bounds.dev/gallery/) with the rest of the site. Its Vite entry point initializes `G-LT0HKHY2J5` before importing the simulator. In `gallery/src/telemetry.ts`, `import.meta.env.PROD` and an exact HTTPS host match (`www.bounds.dev` or `bounds.dev`) are both required to load Google. Keep these hosts in sync with `params.analytics.hosts`. Local demos, previews and Vite development builds log only to `console.debug` and `window.__boundsAnalytics`.
+
+Gallery applies the query and referrer rules above. It reads `analytics_debug=1` before cleaning the address with `history.replaceState`. If that fails, tracking stays local. To verify a live visit, open [Gallery in debug mode](https://www.bounds.dev/gallery/?analytics_debug=1) and check GA4 DebugView for the page view and simulator events.
+
+Filter Users and Views by page path `/gallery/` and `content_group=gallery`. A single config generates one page view, even when a coarse-pointer visitor declines the download. The local array starts with a query-free page view. Compare visits with `sim_ready` and `sim_error` to distinguish startup outcomes. The simulator has a fixed dark presentation and leaves the Hugo theme preference alone.
+
+Hugo sends `nav_click` with `nav_item=gallery` from `header` or `footer`. The return link sends `nav_click` with `nav_item=home` from `sim_shell`, `sim_menu` or `sim_error`. Each `sim_*` event carries `content_id=mac-studio` and current `mode` (loading, title, tour, flight or voyage).
+
+| Event | Trigger and extra parameters |
+| --- | --- |
+| `sim_ready` | Session opens after graphics warmup. Missing individual assets can still have placeholders. |
+| `sim_error` | Fatal screen with fixed `reason` of `load`, `init` or `lost`. No exception text. |
+| `sim_mode_change` | Entered a different mode after startup, with `mode_from`. |
+| `sim_chapter_view` | Tour chapter changed, including initial entry and jumps. Same-chapter seeking is silent. `chapter_id` from the film and `chapter_number` from 1 to 7. |
+| `sim_tour_complete` | First arrival at the interactive finale per session, including via seeking. |
+| `sim_workload` | User starts or explicitly stops a job. `job_id` is llm, render or prores. `action` is start or stop. Switching counts a start. |
+| `sim_part_inspect` | Opened a different part, with canonical `part_id`. |
+| `sim_zone_jump` | Flight destination selected, with fixed `zone_id`. |
+| `sim_wonder_jump` | Chose a voyage destination, with fixed `wonder_id`. |
+| `sim_quality_change` | Changed `quality_from` to `quality_to` (high, ultra or overdrive). |
+| `sim_audio_toggle` | Mute changed via keyboard or mixer, with `audio_state` muted or unmuted. |
+
+Register the event fields you want to analyze as event-scoped dimensions. Shader warmup, repeated frames, automatic job loops, sliders and saved defaults do not count as feature choices. Never send Places search text, device measurements, raw keys, pointer coordinates or custom visitor IDs. See [the demo and verification commands](../gallery/README.md).
 
 ## Overlap with Enhanced Measurement
 
@@ -84,7 +110,7 @@ No custom event reuses an Enhanced Measurement or reserved name.
 ## Verifying
 
 - **Automated privacy contracts:** run `make test` (setup: [contract tests](../scripts/tests/README.md)). `scripts/tests/analytics.test.cjs` executes the built production snippet and event layer in Node, records gtag calls, and checks query/email stripping and safe campaign attribution. It uses no browser or network and does not load Google's tag or test Enhanced Measurement behavior.
-- **Manual inspection:** local events are visible in `__boundsAnalytics` and the console. Event classification, UI selections and dev URL/subpath behavior are not asserted by the suite.
+- **Manual inspection:** local events are visible in `__boundsAnalytics` and the console. Use the local demo to verify navigation and UI selections in the browser. Run `npm --prefix gallery test` for Gallery event and privacy contracts.
 - **GA DebugView (live site, optional):** visit `https://www.bounds.dev/?analytics_debug=1`. The query string is not sent, but it turns on `debug_mode` for that page view, so events appear in Admin → DebugView.
 
 ## Optional GA admin steps (Jesse)
@@ -95,7 +121,7 @@ Custom event parameters and user properties don't appear in reports or Explorati
 | --- | --- | --- | --- |
 | Event | UI location | `ui_location` | All click events and `photo_open` |
 | Event | Content type | `content_type` | `select_content`, `read_progress` |
-| Event | Content ID | `content_id` | Post slug, on five events |
+| Event | Content ID | `content_id` | Post slug on the Hugo site or `mac-studio` on simulator events |
 | Event | Nav item | `nav_item` | `nav_click` |
 | Event | Social network | `social_network` | `social_click` |
 | Event | Link domain | `link_domain` | `outbound_click` |

@@ -1,0 +1,44 @@
+/* Text laid straight on the left of the picture, over a soft shade. */
+.sheet {
+  position: absolute;
+  left: var(--mx);
+  top: 50%;
+  translate: 0 -50%;
+  will-change: transform, opacity;
+}
+.sheet::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -12rem -17rem -12rem calc(-1 * var(--mx));
+  background: radial-gradient(ellipse 100% 50% at 0% 50%, rgb(var(--shade) / 0.82), rgb(var(--shade) / 0.74) 54%, rgb(var(--shade) / 0.3) 80%, transparent);
+}
+.sheet .close { margin-top: 1.3rem; padding: 0.35rem 0; color: var(--ink-2); }
+.sheet .close:hover { color: var(--ink); }
+.sheet .close kbd { margin-left: 0.5rem; opacity: 0.8; }
+
+.inspector { width: 27rem; }
+.inspector:focus { outline: none; }
+.inspector .body { max-height: 66vh; overflow-y: auto; scrollbar-width: none; pointer-events: auto; }
+.inspector h2 { font-size: 2.5rem; font-weight: 100; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+.inspector .summary { margin-top: 0.7rem; font-size: var(--t-m); line-height: 1.5; text-wrap: pretty; }
+.inspector .facts { margin-top: 1.4rem; }
+.facts div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.8rem; align-items: baseline; padding: 0.45rem 0; border-top: 1px solid rgb(245 245 247 / 0.18); }
+.facts dt { color: var(--ink-2); }
+.inspector .note { padding-top: 0.8rem; border-top: 1px solid rgb(245 245 247 / 0.18); font-size: var(--t-xs); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+
+.guide { width: 20rem; }
+.guide div { display: flex; justify-content: space-between; padding: 0.42rem 0; border-top: 1px solid rgb(245 245 247 / 0.18); }
+.guide div:first-child { border: 0; }
+.guide dt { color: var(--ink-2); }
+
+.zones { width: 32rem; }
+.zones input { width: 100%; padding: 0 0 0.7rem; border: 0; border-bottom: 1px solid var(--line); background: none; font-size: 2.1rem; font-weight: 100; letter-spacing: -0.01em; outline: none; cursor: text; }
+.zones input:focus-visible { outline: none; border-color: var(--ink); }
+.zones input::placeholder { color: var(--ink-2); }
+.zones ul { height: 56vh; margin-top: 0.8rem; overflow-y: auto; scrollbar-width: none; pointer-events: auto; list-style: none; }
+.zones li { display: grid; grid-template-columns: 7rem 1fr auto; gap: 1rem; align-items: baseline; padding: 0.4rem 0; color: var(--ink-2); cursor: pointer; }
+.zones .group { font-size: var(--t-xs); }
+.zones .name { font-size: var(--t-m); }
+.zones li[aria-selected='true'] { color: var(--ink); }
+.zones .empty { position: absolute; top: 5rem; color: var(--ink-2); }

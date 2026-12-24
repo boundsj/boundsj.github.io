@@ -27,6 +27,7 @@
 - `Makefile` - Common tasks
   - `make serve` - Draft-enabled Hugo dev server on :1313, bound to 0.0.0.0, writing to ignored `.preview/` (makes missing GIF-hero WebPs first)
   - `make preview` - Draft-enabled tailnet/LAN preview on :1314 under `/bounds-preview/`, writing to ignored `.preview/`
+  - `make gallery-demo` - Run Hugo with Gallery mounted at `/gallery/` locally. `params.gallery.enabled` controls the public links. See [gallery/README.md](gallery/README.md).
   - `make post SLUG=…` - Scaffold a writing post from `archetypes/writing/`
   - `make test` - Production build plus the small Python/Node contract suite (setup: `scripts/tests/README.md`)
   - `make check` - Private hosts, GIF-hero WebPs, a fresh sprite sheet, and a production build with post checks

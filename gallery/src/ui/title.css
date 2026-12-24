@@ -1,0 +1,50 @@
+.title {
+  position: absolute;
+  left: 6.5rem;
+  bottom: 10.5vh;
+  right: 6.5rem;
+  will-change: transform, opacity;
+}
+.title::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -6.5rem;
+  bottom: -10.5vh;
+  width: 78rem;
+  height: 44rem;
+  background: radial-gradient(ellipse 100% 100% at 0% 100%, rgb(var(--shade) / 0.74), rgb(var(--shade) / 0.6) 35%, rgb(var(--shade) / 0.26) 68%, transparent);
+}
+.title .kicker { font-size: 1.35rem; font-weight: 400; }
+.title h1 { margin: 0.1rem 0 0 -0.35rem; font-size: 7.6rem; font-weight: 30; letter-spacing: -0.025em; line-height: 1.08; }
+.title .start { position: relative; width: 48rem; max-width: 100%; height: 5.2rem; margin-top: 2.6rem; }
+.title .load { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
+.title .load i { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.title .actions { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; align-items: end; }
+.title .phones { margin-top: 2.6rem; color: var(--ink-2); }
+.title .extras { position: absolute; right: 0; bottom: 0; text-align: right; }
+.title .extras::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -7rem -6.5rem -10.5vh -12rem;
+  background: radial-gradient(ellipse 100% 100% at 100% 100%, rgb(var(--shade) / 0.7), rgb(var(--shade) / 0.58) 40%, rgb(var(--shade) / 0.24) 70%, transparent);
+}
+.title .extras .quality { justify-content: flex-end; }
+.title .promise { margin-top: 0.4rem; color: var(--ink-2); font-size: var(--t-xs); }
+
+.title .home-link { margin-bottom: 1.25rem; font-size: 1.1rem; }
+@media (max-width: 1050px) {
+  .title { inset: 0; padding: 5vh 6vw; display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; pointer-events: auto; background: linear-gradient(90deg, #020203bc, transparent); }
+  .title .home-link { align-self: flex-start; }
+  .title h1 { font-size: clamp(38px, 9vw, 76px); }
+  .title .extras { position: static; text-align: left; margin-top: 2rem; }
+  .title .extras .quality { justify-content: flex-start; flex-wrap: wrap; }
+  .title::before, .title .extras::before { display: none; }
+  .title .start { flex-shrink: 0; }
+}
+@media (max-width: 640px) {
+  .title .start { height: auto; margin-top: 1.5rem; }
+  .title .actions { position: relative; grid-template-columns: 1fr; gap: 1rem; }
+  .title .phones { margin-top: 1rem; }
+}

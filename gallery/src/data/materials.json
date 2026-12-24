@@ -1,0 +1,248 @@
+{
+ "note": "One palette for Blender previews and the app. color is sRGB hex. 'surface' picks the procedural micro-surface in src/render/materials.ts. GLB materials are named 'mst.<key>'.",
+ "materials": {
+  "alu_blasted": {
+   "color": "#cfd0d2",
+   "metalness": 1,
+   "roughness": 0.4,
+   "surface": "blasted"
+  },
+  "alu_machined": {
+   "color": "#d6d7d9",
+   "metalness": 1,
+   "roughness": 0.24,
+   "surface": "machined"
+  },
+  "alu_hole": {
+   "color": "#a7a9ac",
+   "metalness": 1,
+   "roughness": 0.46,
+   "surface": "smooth"
+  },
+  "alu_silver": {
+   "color": "#c6c7ca",
+   "metalness": 1,
+   "roughness": 0.34,
+   "surface": "blasted"
+  },
+  "black_anodised": {
+   "color": "#1a1b1d",
+   "metalness": 0.75,
+   "roughness": 0.42,
+   "surface": "blasted"
+  },
+  "fin_black": {
+   "color": "#1c1d20",
+   "metalness": 0.8,
+   "roughness": 0.4,
+   "surface": "smooth"
+  },
+  "copper": {
+   "color": "#e79a78",
+   "metalness": 1,
+   "roughness": 0.26,
+   "surface": "brushed"
+  },
+  "copper_wire": {
+   "color": "#c86f3c",
+   "metalness": 1,
+   "roughness": 0.28,
+   "surface": "smooth",
+   "clearcoat": 0.6
+  },
+  "gold": {
+   "color": "#f3c877",
+   "metalness": 1,
+   "roughness": 0.24,
+   "surface": "smooth"
+  },
+  "tin": {
+   "color": "#d4d6d9",
+   "metalness": 1,
+   "roughness": 0.27,
+   "surface": "smooth"
+  },
+  "nickel": {
+   "color": "#c4bfb6",
+   "metalness": 1,
+   "roughness": 0.27,
+   "surface": "brushed"
+  },
+  "steel": {
+   "color": "#b4b6b9",
+   "metalness": 1,
+   "roughness": 0.34,
+   "surface": "brushed"
+  },
+  "lid": {
+   "color": "#bdbec1",
+   "metalness": 1,
+   "roughness": 0.3,
+   "surface": "blasted"
+  },
+  "black_plastic": {
+   "color": "#141517",
+   "metalness": 0,
+   "roughness": 0.52,
+   "surface": "moulded"
+  },
+  "black_gloss": {
+   "color": "#050506",
+   "metalness": 0,
+   "roughness": 0.05,
+   "surface": "smooth",
+   "clearcoat": 1
+  },
+  "rubber": {
+   "color": "#0d0e0f",
+   "metalness": 0,
+   "roughness": 0.86,
+   "surface": "moulded"
+  },
+  "foam": {
+   "color": "#0b0b0c",
+   "metalness": 0,
+   "roughness": 0.96,
+   "surface": "moulded"
+  },
+  "film_black": {
+   "color": "#0f1012",
+   "metalness": 0,
+   "roughness": 0.33,
+   "surface": "smooth"
+  },
+  "soldermask": {
+   "color": "#0b0c0e",
+   "metalness": 0,
+   "roughness": 0.38,
+   "surface": "soldermask"
+  },
+  "psu_board": {
+   "color": "#1b1511",
+   "metalness": 0,
+   "roughness": 0.45,
+   "surface": "soldermask"
+  },
+  "pcb_edge": {
+   "color": "#5a4630",
+   "metalness": 0,
+   "roughness": 0.7,
+   "surface": "smooth"
+  },
+  "silkscreen": {
+   "color": "#d3d3ce",
+   "metalness": 0,
+   "roughness": 0.7,
+   "surface": "smooth"
+  },
+  "label_ink": {
+   "color": "#37383b",
+   "metalness": 0,
+   "roughness": 0.6,
+   "surface": "smooth"
+  },
+  "ic_epoxy": {
+   "color": "#17181b",
+   "metalness": 0,
+   "roughness": 0.5,
+   "surface": "epoxy"
+  },
+  "ic_silicon": {
+   "color": "#3c4048",
+   "metalness": 0.6,
+   "roughness": 0.12,
+   "surface": "smooth"
+  },
+  "mlcc": {
+   "color": "#a07f60",
+   "metalness": 0,
+   "roughness": 0.42,
+   "surface": "smooth"
+  },
+  "resistor": {
+   "color": "#121214",
+   "metalness": 0,
+   "roughness": 0.4,
+   "surface": "smooth"
+  },
+  "ferrite": {
+   "color": "#4a4c50",
+   "metalness": 0.1,
+   "roughness": 0.62,
+   "surface": "epoxy"
+  },
+  "inductor_grey": {
+   "color": "#83868b",
+   "metalness": 0.2,
+   "roughness": 0.5,
+   "surface": "epoxy"
+  },
+  "cap_sleeve": {
+   "color": "#141518",
+   "metalness": 0,
+   "roughness": 0.34,
+   "surface": "smooth"
+  },
+  "cap_top": {
+   "color": "#c9cbce",
+   "metalness": 1,
+   "roughness": 0.3,
+   "surface": "brushed"
+  },
+  "led": {
+   "color": "#ffffff",
+   "metalness": 0,
+   "roughness": 0.4,
+   "surface": "smooth",
+   "emissive": "#f4f8ff"
+  },
+  "silicon_back": {
+   "color": "#9fa2a8",
+   "metalness": 1,
+   "roughness": 0.15,
+   "surface": "silicon"
+  },
+  "substrate": {
+   "color": "#1c1712",
+   "metalness": 0,
+   "roughness": 0.36,
+   "surface": "soldermask"
+  },
+  "dram_epoxy": {
+   "color": "#111215",
+   "metalness": 0,
+   "roughness": 0.55,
+   "surface": "epoxy"
+  },
+  "laser_mark": {
+   "color": "#4b4d51",
+   "metalness": 0,
+   "roughness": 0.7,
+   "surface": "smooth"
+  },
+  "die_ground": {
+   "color": "#0c1024",
+   "metalness": 0.85,
+   "roughness": 0.32,
+   "surface": "die"
+  },
+  "die_block": {
+   "color": "#1a2142",
+   "metalness": 0.9,
+   "roughness": 0.28,
+   "surface": "die"
+  },
+  "die_array": {
+   "color": "#232a4d",
+   "metalness": 0.95,
+   "roughness": 0.24,
+   "surface": "die"
+  },
+  "die_metal": {
+   "color": "#d9a070",
+   "metalness": 1,
+   "roughness": 0.25,
+   "surface": "die"
+  }
+ }
+}

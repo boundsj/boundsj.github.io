@@ -819,21 +819,23 @@ main:focus-visible { outline: none; }
 /* ============================================================================
    RESPONSIVE — keep the fixed monospace column feel; just fit small screens.
    ============================================================================ */
-/* Fit the three-way picker and all five links on the last single-row widths. */
-@media (min-width: 641px) and (max-width: 700px) {
-  .kc-header { column-gap: 12px; }
-  .kc-nav__a { padding-inline: 7px; }
-  .kc-nav__a::after { left: 7px; right: 7px; }
+/* Leave room for six links alongside the picker and holiday controls. */
+@media (min-width: 641px) and (max-width: 880px) {
+  .kc-header { column-gap: 8px; }
+  .kc-nav__a { padding-inline: 4px; }
+  .kc-nav__a::after { left: 4px; right: 4px; }
+}
+@media (max-width: 700px) {
+  .kc-nav__path { display: none; }
 }
 @media (max-width: 640px) {
   :root { --fs-h1: 24px; --fs-h2: 20px; --fs-display: 40px; }
   .kc-post__title { font-size: 24px; }
 
-  /* Header: brand + pill on row 1, the five channels as equal tabs on row 2. */
+  /* Header: brand + pill on row 1, channels wrap as needed on row 2. */
   .kc-header { padding-top: 8px; padding-bottom: 0; gap: 4px; }
-  .kc-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; gap: 0; }
-  .kc-nav__a { justify-content: center; min-height: 44px; padding: 0 2px; font-size: 13px; border-radius: 0; min-width: 0; }
-  .kc-nav__path { display: none; }
+  .kc-nav { flex-wrap: wrap; width: 100%; gap: 0; }
+  .kc-nav__a { flex: 1 1 auto; justify-content: center; min-height: 44px; padding: 0 2px; font-size: 13px; border-radius: 0; }
   .kc-nav__a::after { left: 14%; right: 14%; bottom: 0; height: 3px; }
 
   /* Larger tap targets on touch screens. */
@@ -871,7 +873,7 @@ main:focus-visible { outline: none; }
   .kc-postnav { grid-template-columns: 1fr; }
   .kc-postnav__a--next { grid-column: 1; grid-row: 1; }
 
-  /* Status bar: channels on row 1, the rest on row 2; window numbers hide to save space. */
+  /* Status bar: put secondary links below the channels and hide window numbers. */
   .kc-status__group:first-of-type .kc-status__a::before { content: none; }
   .kc-status__group + .kc-status__group { flex-basis: 100%; margin-left: 0; border-top: 1px solid color-mix(in srgb, var(--fg-3) 40%, var(--bg-1)); }
   .kc-status__group:first-of-type { flex: 1; justify-content: space-between; }
@@ -890,6 +892,13 @@ main:focus-visible { outline: none; }
   .kc-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .kc-frame__link { padding: 12px 6px 8px; }
   .kc-frame__no { top: 18px; left: 11px; }
+}
+
+@media (max-width: 510px) {
+  /* Balance the six channels across two rows beside the brand. */
+  .kc-status__group:first-of-type:has(> :nth-child(6)) .kc-status__a {
+    flex: 1 0 33.333%; justify-content: center; padding-inline: 4px;
+  }
 }
 
 @media (max-width: 480px) {

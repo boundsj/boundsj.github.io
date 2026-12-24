@@ -1,0 +1,12 @@
+/* Type and spacing are set in rem, and one rem follows the window: 12.5 px at 1280 x 720, 16 px at
+   1920 x 1080, 27 px at 3840 x 2160. */
+:root {
+  color-scheme: dark;
+  font-size: clamp(12.5px, min(5px + 0.573vw, 5px + 1.02vh), 30px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #020203; overflow: hidden; }
+#view, .still { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.still { pointer-events: none; }
+.curtain { position: fixed; inset: 0; background: #020203; pointer-events: none; will-change: opacity; }
+.fatal a { color: inherit; pointer-events: auto; }

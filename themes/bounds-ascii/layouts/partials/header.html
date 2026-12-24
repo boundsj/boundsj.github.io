@@ -14,8 +14,8 @@
     </div>
   </div>
   <nav class="kc-nav" aria-label="Main">
-    {{- range .Site.Menus.main }}
-    {{- $u := .URL | relURL -}}
+    {{- range partial "menu-links.html" . }}
+    {{- $u := .URL -}}
     {{- $active := or (eq $.RelPermalink $u) (eq .Identifier $section) (and (not $.IsPage) (hasPrefix $.RelPermalink $u)) -}}
     <a class="kc-nav__a{{ if $active }} is-on{{ end }}" href="{{ $u }}" data-nav="{{ .Identifier }}"{{ if $active }} aria-current="{{ if eq $.RelPermalink $u }}page{{ else }}true{{ end }}"{{ end }}><span class="kc-nav__path" aria-hidden="true">~/</span>{{ .Name | lower }}</a>
     {{- end }}

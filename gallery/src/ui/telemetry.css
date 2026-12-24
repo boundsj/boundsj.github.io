@@ -1,0 +1,20 @@
+.telemetry {
+  position: absolute;
+  top: var(--my);
+  right: var(--mx);
+  text-align: right;
+  font-size: var(--t-xs);
+  will-change: transform, opacity;
+}
+.telemetry::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--my)) calc(-1 * var(--mx)) -5rem -16rem;
+  background: radial-gradient(ellipse 100% 100% at 100% 0%, rgb(var(--shade) / 0.68), rgb(var(--shade) / 0.56) 38%, rgb(var(--shade) / 0.22) 70%, transparent);
+}
+.telemetry p { display: flex; justify-content: flex-end; align-items: baseline; gap: 1rem; white-space: nowrap; }
+.telemetry p + p { margin-top: 0.15rem; color: var(--ink-2); }
+.telemetry canvas { width: 7rem; height: 0.95rem; }
+.telemetry .fps { min-width: 3.4rem; }
+.telemetry .quality { margin-top: 0.4rem; justify-content: flex-end; font-size: var(--t-xs); }
