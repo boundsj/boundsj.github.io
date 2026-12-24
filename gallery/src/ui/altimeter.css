@@ -1,0 +1,48 @@
+.altimeter {
+  position: absolute;
+  will-change: transform, opacity;
+}
+.altimeter::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -14vh -1.6rem -14vh -10rem;
+  background:
+    radial-gradient(ellipse 100% 50% at 100% 50%, rgb(2 2 3 / 0.66), rgb(2 2 3 / 0.6) 28%, rgb(2 2 3 / 0.36) 58%, rgb(2 2 3 / 0.12) 82%, transparent);
+}
+.altimeter canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.altimeter p { margin: 0; text-align: right; }
+
+.readout {
+  position: absolute;
+  right: 7.4rem;
+  top: 50%;
+  width: 13.4rem;
+}
+.readout .size {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.1rem);
+  white-space: nowrap;
+  line-height: 1;
+}
+.readout .digits {
+  font-size: 4.1rem;
+  font-weight: 100;
+  letter-spacing: -0.02em;
+}
+.readout .unit {
+  display: inline-block;
+  width: 2.35rem;
+  padding-left: 0.45rem;
+  text-align: left;
+  font-size: 1.35rem;
+  font-weight: 300;
+}
+.readout .place { padding-top: 0.62rem; font-size: var(--t-m); }
+.readout .like { padding-top: 0.15rem; font-size: var(--t-xs); color: var(--ink-2); }

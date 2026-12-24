@@ -71,3 +71,15 @@ test('event payloads omit mail addresses and outbound query/fragment', () => {
   assert.equal(events[1][2].link_path, '/article/');
   assert.doesNotMatch(JSON.stringify(events), /jane|example\.com|%40|[?@#]/i);
 });
+
+test('Gallery navigation is classified once as an internal click', () => {
+  const { context, handlers } = analytics('https://www.bounds.dev/');
+  vm.runInContext(fs.readFileSync(path.join(root, 'themes/bounds-ascii/assets/js/analytics.js'), 'utf8'), context);
+  const href = 'https://www.bounds.dev/gallery/';
+  const link = { href, dataset: { nav: 'gallery' }, getAttribute: () => href,
+    hasAttribute: () => false, closest: () => ({ getAttribute: () => 'header' }) };
+  handlers.click({ target: { closest: () => link }, button: 0 });
+  const events = payloads(context).filter(c => c[0] === 'event');
+  assert.deepEqual(events.map(c => c[1]), ['nav_click']);
+  assert.deepEqual({ ...events[0][2] }, { nav_item: 'gallery', ui_location: 'header' });
+});

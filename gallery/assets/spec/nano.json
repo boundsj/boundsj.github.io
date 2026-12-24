@@ -1,0 +1,389 @@
+{
+ "units": "nanometres (1 nm = 1e-6 mm)",
+ "frame": "Local cutaway frame. X = along the fins (current direction). Y = along the gates. Z = up, away from the silicon; Z=0 is the base of the exposed fin. In the finished product this stack is mounted upside down: the metal side faces the interposer and the bare silicon back faces the lid.",
+ "honesty": {
+  "node": "'3 nm' is a generation name; no feature here is 3 nm. Values are for TSMC N3E, the parent of N3P, measured on an Intel product. N3P is about 4% denser for a mixed chip, roughly 2% smaller in length. No public N3P or M5 Max cross-section was found.",
+  "tags": "P=published measurement or rule; I=measured from a published N3E cross-section, +-5 to 8%; A=analogue from another chip; E=estimate or illustrative",
+  "warning": "Everything above M9 is illustrative. M5 Max layer count and top metals are not public."
+ },
+ "substrate": {
+  "material": "crystalline silicon, lattice 0.5431",
+  "trench_insulator": "silicon oxide",
+  "trench_depth_between_paired_fins": 50,
+  "trench_depth_between_device_groups": 65,
+  "tag": "I",
+  "artist_block_depth_below_z0": 200
+ },
+ "fin": {
+  "pitch_Y": {
+   "published": 26,
+   "image": "28-30",
+   "use": 28
+  },
+  "width": 7,
+  "height_above_oxide": 60,
+  "profile": "nearly vertical, rounded top, widens below Z=0",
+  "runs_along": "X",
+  "fins_per_device": 2,
+  "material": "silicon (PMOS may contain SiGe, not confirmed for N3P)",
+  "tag": "width and height I; pitch P and I"
+ },
+ "gate": {
+  "pitch_X": 48,
+  "length_X": 14,
+  "length_note": "12-14 published for N3B; E for N3P",
+  "top_Z": 78,
+  "wraps": "three sides of each fin",
+  "runs_along": "Y",
+  "layers_from_fin_outward": [
+   "interfacial oxide about 1",
+   "hafnium-based high-k about 1.5-2",
+   "work-function metals several nm",
+   "metal fill"
+  ],
+  "side_spacer_each_side": 7,
+  "tag": "pitch P, rest E"
+ },
+ "source_drain": {
+  "contact_width_X": 18,
+  "contact_top_Z": 98,
+  "material": "raised epitaxial silicon/SiGe with metal contact (metal not confirmed)",
+  "tag": "E"
+ },
+ "contact_vias_to_M0": {
+  "width": "14-20",
+  "Z": [
+   98,
+   116
+  ],
+  "tag": "I"
+ },
+ "standard_cell": {
+  "height_Y": {
+   "design_rule_2fin": 169,
+   "measured_2fin": 182,
+   "design_rule_1fin": 143,
+   "use": 182
+  },
+  "width_X": "whole multiples of 48; a NAND2 gate is 3 x 48 = 144",
+  "M0_tracks_per_cell": 7
+ },
+ "sram_6T": {
+  "high_density_area_nm2": 21000,
+  "high_density_box_estimate": "X 96 by Y about 219",
+  "high_current_box": "X 98 by Y 269 (two 49 nm gate pitches by measured height)",
+  "fins_PU_PG_PD_high_current": [
+   1,
+   2,
+   2
+  ]
+ },
+ "wire_rule": "Even layers run along X (parallel to fins); odd layers run along Y (parallel to gates). Seen in images for M0-M9; assumed above.",
+ "wire_shape": "Trapezoid, wider at the top, about 3 degree side taper at M0. Copper core with a thin dark barrier/liner about 2 on sides and bottom.",
+ "layers": [
+  {
+   "n": "M0",
+   "dir": "X",
+   "z0": 116,
+   "t": 20,
+   "w_top": 16,
+   "w_bot": 14,
+   "pitch": 26,
+   "power_rail_w": 41,
+   "mat": "Cu + liner",
+   "tag": "P; rail width I"
+  },
+  {
+   "n": "V0",
+   "z0": 136,
+   "t": 29,
+   "w_bot": 18,
+   "mat": "metal via",
+   "tag": "I"
+  },
+  {
+   "n": "M1",
+   "dir": "Y",
+   "z0": 165,
+   "t": 41,
+   "w": 24,
+   "pitch": 48,
+   "mat": "Cu + liner",
+   "tag": "t I, pitch P, w E"
+  },
+  {
+   "n": "V1",
+   "z0": 206,
+   "t": 18,
+   "w_bot": 18,
+   "tag": "I"
+  },
+  {
+   "n": "M2",
+   "dir": "X",
+   "z0": 224,
+   "t": 34,
+   "w": 22,
+   "pitch": 34,
+   "mat": "Cu + liner",
+   "tag": "I"
+  },
+  {
+   "n": "V2",
+   "z0": 258,
+   "t": 30,
+   "w_bot": 20,
+   "tag": "I/E"
+  },
+  {
+   "n": "M3",
+   "dir": "Y",
+   "z0": 288,
+   "t": 45,
+   "w": 24,
+   "pitch": 48,
+   "mat": "Cu + liner",
+   "tag": "t I, pitch and w E"
+  },
+  {
+   "n": "V3",
+   "z0": 333,
+   "t": 28,
+   "w_bot": 24,
+   "tag": "I/E"
+  },
+  {
+   "n": "M4",
+   "dir": "X",
+   "z0": 361,
+   "t": 46,
+   "w": 45,
+   "pitch": 90,
+   "mat": "Cu + barrier",
+   "tag": "I"
+  },
+  {
+   "n": "V4",
+   "z0": 407,
+   "t": 32,
+   "w_bot": 32,
+   "tag": "I/E"
+  },
+  {
+   "n": "M5",
+   "dir": "Y",
+   "z0": 439,
+   "t": 46,
+   "w": 45,
+   "pitch": 90,
+   "mat": "Cu + barrier",
+   "tag": "t I, pitch and w E"
+  },
+  {
+   "n": "V5",
+   "z0": 485,
+   "t": 40,
+   "w_bot": 36,
+   "tag": "I"
+  },
+  {
+   "n": "M6",
+   "dir": "X",
+   "z0": 525,
+   "t": 77,
+   "w": 72,
+   "pitch": 147,
+   "mat": "Cu + barrier",
+   "tag": "I; as drawn, 141-147 at the tightest spot imaged"
+  },
+  {
+   "n": "V6",
+   "z0": 602,
+   "t": 52,
+   "w_bot": 48,
+   "tag": "I"
+  },
+  {
+   "n": "M7",
+   "dir": "Y",
+   "z0": 654,
+   "t": 84,
+   "w": 72,
+   "pitch": 132,
+   "mat": "Cu + barrier",
+   "tag": "t I, pitch and w E"
+  },
+  {
+   "n": "V7",
+   "z0": 738,
+   "t": 56,
+   "w_bot": 52,
+   "tag": "I"
+  },
+  {
+   "n": "M8",
+   "dir": "X",
+   "z0": 794,
+   "t": 83,
+   "w": 73,
+   "pitch": 132,
+   "mat": "Cu + barrier",
+   "tag": "I, from the SRAM image"
+  },
+  {
+   "n": "V8",
+   "z0": 877,
+   "t": 63,
+   "w_bot": 55,
+   "tag": "I/E"
+  },
+  {
+   "n": "M9",
+   "dir": "Y",
+   "z0": 940,
+   "t": 75,
+   "w": 72,
+   "pitch": 132,
+   "mat": "Cu + barrier",
+   "tag": "t I, pitch and w E"
+  },
+  {
+   "n": "V9",
+   "z0": 1015,
+   "t": 63,
+   "w_bot": 55,
+   "tag": "E"
+  },
+  {
+   "n": "M10",
+   "dir": "X",
+   "z0": 1078,
+   "t": 84,
+   "w": 72,
+   "pitch": 132,
+   "mat": "Cu",
+   "tag": "E"
+  },
+  {
+   "n": "V10",
+   "z0": 1162,
+   "t": 63,
+   "w_bot": 55,
+   "tag": "E"
+  },
+  {
+   "n": "M11",
+   "dir": "Y",
+   "z0": 1225,
+   "t": 84,
+   "w": 72,
+   "pitch": 150,
+   "mat": "Cu",
+   "tag": "E"
+  },
+  {
+   "n": "V11",
+   "z0": 1309,
+   "t": 120,
+   "w_bot": 100,
+   "tag": "E"
+  },
+  {
+   "n": "M12",
+   "dir": "X",
+   "z0": 1429,
+   "t": 170,
+   "w": 140,
+   "pitch": 300,
+   "mat": "Cu",
+   "tag": "E"
+  },
+  {
+   "n": "V12",
+   "z0": 1599,
+   "t": 170,
+   "w_bot": 130,
+   "tag": "E"
+  },
+  {
+   "n": "M13",
+   "dir": "Y",
+   "z0": 1769,
+   "t": 170,
+   "w": 140,
+   "pitch": 300,
+   "mat": "Cu",
+   "tag": "E"
+  },
+  {
+   "n": "V13",
+   "z0": 1939,
+   "t": 650,
+   "w_bot": 350,
+   "tag": "A"
+  },
+  {
+   "n": "M14 thick power",
+   "dir": "X",
+   "z0": 2589,
+   "t": 850,
+   "w": 1400,
+   "pitch": 1900,
+   "mat": "Cu",
+   "tag": "A"
+  },
+  {
+   "n": "V14",
+   "z0": 3439,
+   "t": 650,
+   "w_bot": 350,
+   "tag": "A"
+  },
+  {
+   "n": "M15 thick power",
+   "dir": "Y",
+   "z0": 4089,
+   "t": 850,
+   "w": 3500,
+   "pitch": 4200,
+   "mat": "Cu",
+   "tag": "A"
+  },
+  {
+   "n": "passivation + bond via",
+   "z0": 4939,
+   "t": 1000,
+   "mat": "oxide/nitride with Cu vias",
+   "tag": "E"
+  },
+  {
+   "n": "hybrid bond pad",
+   "z0": 5939,
+   "t": 500,
+   "diameter": 3000,
+   "pitch": 6000,
+   "mat": "flush Cu pads in dielectric, no solder",
+   "tag": "E; 6000 is TSMC's offered pitch, Apple's is not public"
+  }
+ ],
+ "insulator": {
+  "lower_layers": "low-k carbon-doped oxide",
+  "upper_layers": "silicon oxide",
+  "etch_stops": "thin film under each metal layer, about 5",
+  "tag": "E"
+ },
+ "totals": {
+  "fin_base_to_M9_top": 1015,
+  "M0_bottom_to_M9_top": 899,
+  "fin_base_to_illustrative_M15_top": 4939,
+  "reference_range": "about 3900 (11 layers) to 4700 (14 layers) measured from images of two other chips"
+ },
+ "package_scale_nm": {
+  "hybrid_bond_pitch": "6000 E, likely <=10000",
+  "solder_microbump_pitch_older_M3_Ultra": 25000,
+  "C4_bump_pitch": "130000 generic TSMC minimum, not Apple-specific",
+  "ball_pitch": "not public"
+ },
+ "modelling_advice": "One 182 (Y) x 192 (X) nm tile, 1 cell high and 4 gates wide, shows 4 gates, 2+2 fins and 7 M0 tracks. If the 192 nm side is drawn 100 mm wide, the M15 wires are about 1.8 metres wide, so show thick metals as a separate zoom level.",
+ "display_colour": "All material colours are artistic. Suggested label: 'Colours added. No single feature here has a colour you could see.'"
+}

@@ -1,0 +1,95 @@
+.hud {
+  --ink-2: rgb(245 245 247 / 0.8);
+  --line: rgb(245 245 247 / 0.34);
+  --shade: 2 2 3;
+  /* type sizes: small text never drops below what can be read */
+  --t-xs: max(0.8rem, 11px);
+  --t-s: max(0.875rem, 11.5px);
+  --t-m: max(1rem, 12.5px);
+  --t-l: 1.5rem;
+  /* outer margins */
+  --mx: 3rem;
+  --my: 1.75rem;
+  --soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  color: var(--ink);
+  font: 400 var(--t-s) / 1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  /* The shade follows the letters: tight for the edge, wide so that bright metal falls back behind them. */
+  /* for a few words that stand alone on whatever happens to be behind them */
+  --halo: 0 0 0.09em rgb(var(--shade) / 0.95), 0 0 0.18em rgb(var(--shade) / 0.95), 0 0 0.36em rgb(var(--shade) / 0.9), 0 0 0.36em rgb(var(--shade) / 0.85), 0 0 0.7em rgb(var(--shade) / 0.8), 0 0 0.7em rgb(var(--shade) / 0.7), 0 0 1.3em rgb(var(--shade) / 0.65), 0 0 2em rgb(var(--shade) / 0.45);
+  text-shadow: 0 0 0.2em rgb(var(--shade) / 0.55), 0 0 0.6em rgb(var(--shade) / 0.6), 0 0 0.6em rgb(var(--shade) / 0.6), 0 0 1.3em rgb(var(--shade) / 0.6), 0 0 1.3em rgb(var(--shade) / 0.6);
+}
+.hud h1, .hud h2, .hud p, .hud figure, .hud blockquote, .hud dl, .hud dd, .hud ul { margin: 0; padding: 0; }
+.hud b { font-weight: 400; }
+.hud small, .hud kbd { font: inherit; font-size: var(--t-xs); color: var(--ink-2); }
+.hud [hidden] { display: none !important; }
+
+.hud button, .hud input { font: inherit; color: inherit; text-shadow: inherit; }
+.hud button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hud input, .hud label { pointer-events: auto; cursor: pointer; }
+.hud :focus-visible { outline: 1.5px solid var(--ink); outline-offset: 0.35rem; border-radius: 2px; }
+.hud ::selection { background: rgb(245 245 247 / 0.25); }
+
+.icon { display: block; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* for screen readers only */
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* A choice: words over a hairline that fills when pointed at. */
+.hud .action { position: relative; padding-bottom: 0.95rem; font-size: 1.4rem; font-weight: 300; line-height: 1.3; }
+.hud .action small { display: block; margin-top: 0.15rem; font-size: var(--t-s); font-weight: 400; }
+.action::before, .action::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
+.action::after { background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--soft); }
+.action:hover::after, .action:focus-visible::after, .action[aria-pressed='true']::after { transform: scaleX(1); }
+
+.quality { display: flex; gap: 1.4rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.quality span { display: block; padding: 0.2rem 0; color: var(--ink-2); border-bottom: 1px solid transparent; transition: color 0.3s, border-color 0.3s; }
+.quality label:hover span { color: var(--ink); }
+.quality input:checked + span { color: var(--ink); border-color: var(--ink); }
+.quality input:focus-visible + span { outline: 1.5px solid var(--ink); outline-offset: 0.3rem; border-radius: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hud *, .hud *::before, .hud *::after { transition-duration: 0.01s !important; }
+}
+
+@media (max-width: 760px) {
+  .hud { --mx: 1.5rem; --my: 1.25rem; }
+  .hud .nav .row { max-width: calc(100vw - 2 * var(--mx)); }
+  .hud .nav kbd { display: none; }
+  .hud .telemetry { top: 8rem; }
+  .hud .card h2 { white-space: normal; font-size: 2.5rem; }
+  .hud .quote { left: 8vw; right: 8vw; }
+  .hud .quote blockquote { font-size: 1.5rem; }
+  .hud .subtitles { width: 90vw; bottom: 6rem; }
+  .hud .subtitles p { font-size: 1.2rem; }
+  .hud .timeline .clock { display: none; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  /* The scale fills the picture on a phone. Put chapter text in the lower letterbox. */
+  .hud .card { top: calc(50% + 100vw / 4.78 + 1rem); bottom: auto; right: var(--mx); }
+  .hud .telemetry p + p { display: none; }
+  .hud .options { width: auto; right: var(--mx); bottom: 5rem; gap: 0.8rem; }
+  .hud .options .action { font-size: 1rem; }
+  .hud .options small { display: none; }
+  .hud .stage { bottom: 13rem; right: var(--mx); }
+  .hud .stage .figure[data-length] { font-size: 1.5rem; }
+}

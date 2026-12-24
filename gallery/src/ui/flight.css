@@ -1,0 +1,7 @@
+.reticle { --hover: 0; position: absolute; left: 50%; top: 50%; width: 4rem; height: 4rem; margin: -2rem 0 0 -2rem; }
+.reticle svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); filter: none; }
+.reticle .track { stroke-opacity: 0.28; stroke-width: 1; }
+.reticle .speed { stroke-width: 1.4; transition: stroke-width 0.4s var(--soft); }
+.reticle[data-boost='true'] .speed { stroke-width: 2.6; }
+.reticle .wings { stroke-width: 1.2; opacity: var(--hover); }
+.reticle .point { fill: var(--ink); stroke: none; }

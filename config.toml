@@ -40,7 +40,15 @@ enableEmoji = true
 [pagination]
   pagerSize = 12
 
-# Menu config: the two channels first, then the full archive and About.
+# Preserve the default static directory alongside the optional Vite build.
+[[module.mounts]]
+  source = "static"
+  target = "static"
+[[module.mounts]]
+  source = "gallery/dist"
+  target = "static/gallery"
+
+# Main navigation
 [menu]
   [[menu.main]]
     weight = 1
@@ -54,16 +62,21 @@ enableEmoji = true
     url = "/issues/"
   [[menu.main]]
     weight = 3
+    identifier = "gallery"
+    name = "Gallery"
+    url = "/gallery/"
+  [[menu.main]]
+    weight = 4
     identifier = "photos"
     name = "Photos"
     url = "/photos/"
   [[menu.main]]
-    weight = 4
+    weight = 5
     identifier = "posts"
     name = "Posts"
     url = "/posts/"
   [[menu.main]]
-    weight = 5
+    weight = 6
     identifier = "about"
     name = "About"
     url = "/about/"
@@ -73,6 +86,10 @@ enableEmoji = true
   title = "bounds.dev"
   description = "Portfolio, blog, photos, and assorted works of Jesse Bounds"
   images = ["/social-default.png"]
+
+  # Controls the header and footer links. The static exhibit remains directly accessible.
+  [params.gallery]
+    enabled = true
 
   [params.author]
     name = "Jesse Bounds"

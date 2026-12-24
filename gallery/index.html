@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Mac Studio: Inside the Silicon</title>
+    <style>
+      html, body { margin: 0; background: #020203; color: #f5f5f7; }
+      #shell, .fatal { position: fixed; inset: 0; z-index: 1; overflow: auto; padding: 9vh 7vw;
+        background: #020203; font: 16px/1.5 system-ui, sans-serif; }
+      #shell h1 { margin: 18vh 0 0; font-size: clamp(36px, 6vw, 96px); line-height: 1.12; font-weight: 300; letter-spacing: -.035em; }
+      #shell h1 small { display: block; font: 500 18px/2 system-ui, sans-serif; letter-spacing: normal; }
+      #shell p { color: #babac0; }
+      #shell button { margin-top: 12px; padding: 12px 24px; border: 0; border-radius: 24px; background: #f5f5f7; color: #18181a; font: inherit; cursor: pointer; }
+      .home-link { display: inline-flex; align-items: center; min-height: 44px; pointer-events: auto; color: inherit; text-underline-offset: 4px; }
+      .home-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    </style>
+  </head>
+  <body data-content-group="gallery">
+    <main id="shell">
+      <a class="home-link" href="../">← Back to bounds.dev</a>
+      <h1><small>Mac Studio</small>Inside the Silicon</h1>
+      <p>Best on a desktop in Chrome. Loads about 75 MB.</p>
+      <button type="button" hidden>Load anyway</button>
+      <noscript>Enable JavaScript to explore the simulator.</noscript>
+    </main>
+    <canvas id="view"></canvas>
+    <div id="ui"></div>
+    <script type="module" src="/src/bootstrap.ts"></script>
+  </body>
+</html>

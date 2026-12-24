@@ -63,6 +63,18 @@ jobs:
             node scripts/sprites.mjs
             echo "::error::The committed sprite sheet was stale; this deploy regenerated it. Run 'make sprites' and commit."
           fi
+      - name: Set up Node for Gallery
+        if: hashFiles('gallery/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: gallery/package-lock.json
+      - name: Build Gallery
+        if: hashFiles('gallery/package.json') != ''
+        run: |
+          npm --prefix gallery ci
+          npm --prefix gallery run build
       - name: Build with Hugo
         env:
           # For maximum backward compatibility with Hugo modules

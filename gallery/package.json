@@ -1,0 +1,37 @@
+{
+  "name": "mac-studio-inside-the-silicon",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Interactive multi-scale 3D tour of the Mac Studio (M5 Max), from the desk to the transistor.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs src/tour/*.test.mjs",
+    "stage": "node scripts/stage.mjs",
+    "predev": "npm run stage",
+    "prestart": "npm run stage",
+    "prebuild": "npm run stage",
+    "postbuild": "node scripts/stage.mjs --verify-dist",
+    "start": "vite --open",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --open",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/three": "^0.188.0",
+    "@webgpu/types": "^0.1.74",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

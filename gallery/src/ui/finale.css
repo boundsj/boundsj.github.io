@@ -1,0 +1,60 @@
+.options {
+  position: absolute;
+  /* in the middle, unless the scale on the right needs the room */
+  left: max(var(--mx), min(50% - 28rem, 100% - 82rem));
+  bottom: calc(max(0px, (100vh - 100vw / 2.39) / 2) + 2rem);
+  width: min(56rem, 100% - var(--mx) - 24rem);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.8rem;
+  align-items: end;
+  will-change: transform, opacity;
+}
+/* Behind the choices the foot of the picture falls away, from side to side. A cloud would look like a stain on the chip. */
+.foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(max(0px, (100vh - 100vw / 2.39) / 2) + 15rem);
+  background: linear-gradient(to top, rgb(var(--shade) / 0.8), rgb(var(--shade) / 0.7) 50%, rgb(var(--shade) / 0.34) 78%, transparent);
+}
+.options .action small { font-size: var(--t-xs); text-wrap: balance; }
+
+.stage {
+  position: absolute;
+  left: var(--mx);
+  bottom: calc(max(0px, (100vh - 100vw / 2.39) / 2) + 9.5rem);
+  max-width: 44rem;
+  will-change: transform, opacity;
+}
+.stage::before, .meters::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -5rem -9rem -4rem calc(-1 * var(--mx));
+  background: radial-gradient(ellipse 100% 50% at 0% 50%, rgb(var(--shade) / 0.7), rgb(var(--shade) / 0.56) 42%, rgb(var(--shade) / 0.2) 75%, transparent);
+}
+/* its numbers stand at the far end of the shade */
+.meters::before { background: radial-gradient(ellipse 100% 50% at 0% 50%, rgb(var(--shade) / 0.72), rgb(var(--shade) / 0.64) 64%, rgb(var(--shade) / 0.24) 84%, transparent); }
+.stage .figure { font-weight: 100; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+.stage .figure[data-length='short'] { font-size: 3.8rem; }
+.stage .figure[data-length='medium'] { font-size: 2.3rem; }
+.stage .figure[data-length='long'] { font-size: 1.6rem; font-weight: 200; line-height: 1.25; }
+.stage .caption { margin-top: 0.4rem; font-size: 1.15rem; text-wrap: balance; }
+.stage .ticks { display: flex; gap: 0.35rem; margin-top: 1rem; }
+.stage .ticks i { width: 1.6rem; height: 1px; background: var(--line); transition: background 0.4s; }
+.stage .ticks .done { background: rgb(245 245 247 / 0.7); }
+.stage .ticks .now { height: 3px; margin-top: -1px; background: var(--ink); }
+
+.meters {
+  position: absolute;
+  left: var(--mx);
+  top: calc(max(0px, (100vh - 100vw / 2.39) / 2) + 2.6rem);
+  font-size: var(--t-xs);
+  will-change: transform, opacity;
+}
+.meters div { display: grid; grid-template-columns: 9.5rem 8rem auto; align-items: center; gap: 0.9rem; height: 1.5rem; }
+.meters .track { position: relative; height: 2px; background: rgb(245 245 247 / 0.2); }
+.meters i { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; }
+.meters dd { color: var(--ink-2); white-space: nowrap; }

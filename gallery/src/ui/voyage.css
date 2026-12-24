@@ -1,0 +1,48 @@
+/* Clear of the line below, however wide or tall the window is. */
+.card.wonder, .options.ashore { bottom: clamp(5rem, (100vh - 100vw / 2.39) / 2 + 2.4rem, 20vh); }
+/* There is no black bar below it to end on, so the shade fades out on every side. */
+.wonder::before {
+  inset: -9rem -14rem -8rem calc(-1 * var(--mx));
+  background: radial-gradient(ellipse 100% 50% at 0% 50%, rgb(var(--shade) / 0.74), rgb(var(--shade) / 0.62) 42%, rgb(var(--shade) / 0.24) 74%, transparent);
+}
+.wonder .line { max-width: 38rem; margin-top: 0.5rem; font-size: 1.35rem; font-weight: 300; line-height: 1.36; text-wrap: balance; }
+
+.route {
+  position: absolute;
+  left: var(--mx);
+  right: var(--mx);
+  bottom: round(calc(var(--my) - 1rem), 1px);
+  will-change: transform, opacity;
+}
+.route::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3.5rem calc(-1 * var(--mx)) calc(-1 * var(--my));
+  background: linear-gradient(to top, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.36) 45%, transparent);
+}
+.route .name { position: absolute; left: 0; bottom: 2.1rem; }
+.route .way { position: relative; height: round(2rem, 2px); }
+.route .way::before, .route .way i { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.route .way i { background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.route .way button { position: absolute; top: 0; bottom: 0; width: 1.8rem; margin-left: -0.9rem; }
+.route .way button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: calc(0.5px - 0.25rem) 0 0 -0.25rem;
+  border-radius: 50%;
+  background: rgb(var(--shade));
+  box-shadow: 0 0 0 1px rgb(245 245 247 / 0.6);
+  transition: scale 0.4s var(--soft), background 0.6s, box-shadow 0.6s;
+}
+.route .way button[data-seen='true']::before { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.route .way button:hover::before, .route .way button:focus-visible::before, .route .way button[aria-current='step']::before { scale: 1.6; }
+
+.hint { bottom: calc(var(--my) + 4.2rem); }
+
+/* While you fly with the keys the pointer would only be in the way. */
+[data-still='true'] #view { cursor: none !important; }
