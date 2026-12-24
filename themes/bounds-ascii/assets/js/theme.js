@@ -1,7 +1,7 @@
 /* ============================================================================
    bounds.dev — theme.js
    Vanilla JS (no modules), first file in the deferred bundle:
-     (a) Light and dark selection, saved preferences, pressed states and Mapbox styles.
+     (a) Theme selection, saved preferences, seasonal assets and Mapbox styles.
      (b) Typed subtitle on the home page (respects prefers-reduced-motion).
      (c) Per-image dithering via window.ditherInit().
      (d) Lazy Mapbox: the library loads once, when a map nears the viewport;
@@ -37,43 +37,132 @@
     }
   }
 
+  // A failed link can still expose a sheet in Chrome. Check the applied CSS.
+  function holidayReady() {
+    return window.boundsHoliday &&
+      getComputedStyle(document.documentElement).getPropertyValue("--holiday-ready").trim() === "1";
+  }
+
+  // A saved or automatic holiday has already requested both files in the head.
+  // On first selection from another theme, wait for both before the wipe.
+  var holidayLoad;
+  function loadHoliday() {
+    if (holidayLoad) return holidayLoad;
+    if (holidayReady()) return Promise.resolve();
+    var assets = window.boundsHolidayAssets;
+    var link = document.createElement("link");
+    link.id = "holiday-css";
+    link.rel = "stylesheet";
+    link.href = assets.css;
+    link.integrity = assets.cssSri;
+    var script = document.createElement("script");
+    script.src = assets.js;
+    script.integrity = assets.jsSri;
+    function load(node) {
+      return new Promise(function (resolve, reject) {
+        node.onload = resolve;
+        node.onerror = reject;
+        document.head.appendChild(node);
+      });
+    }
+    holidayLoad = Promise.all([load(link), window.boundsHoliday || load(script)]).then(function () {
+      if (!holidayReady()) throw new Error("Holiday assets did not apply");
+    }).catch(function (error) {
+      link.remove();
+      throw error;
+    }).finally(function () {
+      script.remove();
+      holidayLoad = null;
+    });
+    return holidayLoad;
+  }
+
   function initCrtToggle() {
     var buttons = document.querySelectorAll("[data-theme-mode]");
     var preference = theme.read();
     var manual = !!preference;
     var systemTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
     var selection = 0; // every press takes a number; only the latest press may apply
+    var endHoliday, midnight, requested;
 
+    function discardSheet() {
+      var sheet = document.getElementById("holiday-css");
+      if (sheet && !holidayLoad) sheet.remove();
+    }
     function applyTheme(mode) {
+      if (endHoliday) endHoliday();
+      endHoliday = null;
       theme.apply(mode);
+      if (mode === "holiday") endHoliday = window.boundsHoliday();
+      else discardSheet();
       buttons.forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.dataset.themeMode === mode));
       });
       applyMapStyles();
     }
 
-    applyTheme(document.documentElement.dataset.theme || preference || theme.system());
-    if (systemTheme) {
-      systemTheme.addEventListener("change", function (event) {
-        if (!manual) applyTheme(event.matches ? "dark" : "light");
-      });
+    function followSystem() {
+      if (manual || seasonal) return;
+      var mode = theme.system();
+      if (mode !== document.documentElement.dataset.theme) applyTheme(mode);
     }
+    function stopCutoff() {
+      if (!seasonal) return;
+      seasonal = false;
+      clearTimeout(midnight);
+      document.removeEventListener("visibilitychange", scheduleCutoff);
+      window.removeEventListener("pageshow", scheduleCutoff);
+    }
+    function scheduleCutoff() {
+      // A sleeping laptop or a page restored from the back/forward cache may
+      // have crossed midnight without advancing the original timer.
+      clearTimeout(midnight);
+      if (document.hidden) return;
+      var remaining = theme.cutoff - Date.now();
+      if (remaining > 0) midnight = setTimeout(scheduleCutoff, Math.min(remaining, 2147483647));
+      else {
+        stopCutoff();
+        followSystem();
+      }
+    }
+    var initial = preference || theme.automatic();
+    if (initial === "holiday" && !holidayReady()) initial = manual ? "dark" : theme.system();
+    var seasonal = !manual && initial === "holiday";
+    applyTheme(initial);
+    if (seasonal) {
+      document.addEventListener("visibilitychange", scheduleCutoff);
+      window.addEventListener("pageshow", scheduleCutoff);
+      scheduleCutoff();
+    }
+    if (systemTheme) systemTheme.addEventListener("change", followSystem);
 
     buttons.forEach(function (button) {
       button.addEventListener("click", function () {
         var mode = button.dataset.themeMode;
+        requested = mode;
         var from = document.documentElement.dataset.theme;
         var ticket = ++selection;
         manual = true;
-        if (mode !== from) {
+        stopCutoff();
+        if (mode === from) {
+          if (mode !== "holiday") discardSheet();
+        } else {
           // A view transition can defer the swap. Only the latest press may apply.
           var swap = function () {
             if (ticket !== selection) return;
             applyTheme(mode);
             window.boundsTrack("theme_change", { theme_from: from, theme_to: mode });
           };
-          if (window.boundsThemeTransition) window.boundsThemeTransition(button, swap);
-          else swap();
+          var start = function () {
+            if (ticket !== selection) {
+              if (requested !== "holiday") discardSheet();
+              return;
+            }
+            if (window.boundsThemeTransition) window.boundsThemeTransition(button, swap);
+            else swap();
+          };
+          if (mode === "holiday") loadHoliday().then(start, function () { /* keep the current theme */ });
+          else start();
         }
         try {
           localStorage.setItem(theme.key, mode);

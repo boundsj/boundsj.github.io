@@ -24,7 +24,8 @@ and deploy preflight, independent of test dependencies.
 | `test_site_contracts.py` | Published photo front matter has title, description, zoned date, draft boolean, tags, photos category and a real featured-image resource. Explicit alt or the caption supplies alt text. Optional EXIF tables have Attribute/Value columns and Camera plus available Focal Length/Aperture/ISO rows. |
 | `test_site_contracts.py` | All published posts appear across `/posts/` pagination; the newest post is the first titled item on the archive and home (date ties allowed). `hiddenFromHomePage` excludes only home entries, not archive entries. |
 | `test_site_contracts.py` | Every built GIF hero offers a still as the first native picture source for reduced motion, and the referenced image has one frame. This checks the HTML contract that works without JavaScript. |
-| `test_site_contracts.py` | Each page with a header offers light and dark as labelled buttons with `aria-pressed`. |
+| `test_site_contracts.py` | Each page with a header offers light, dark and holiday as labelled buttons with `aria-pressed`. Holiday assets are fingerprinted and loaded conditionally. |
+| `theme.test.cjs` | Saved and migrated preferences, holiday CSS failure recovery, automatic holiday through January 1, 2027 local time, and system appearance after the cutoff, including wake and page restore. |
 | `test_site_contracts.py` | Only `/arcade/` links the cabinet stylesheet and game loader bundle and shows sprites. Bounds Invaders loads on demand. The page stays in the sitemap and out of feeds and post listings. |
 | `test_site_contracts.py` | The committed sprites match `scripts/sprites.mjs` (`--check`). Every cabinet `<use href="…#id">` resolves to a symbol in one fingerprinted sheet. |
 | `test_gif_heroes.py` | The real CLI creates animated WebPs for declared and conventionally named synthetic GIF heroes, then its freshness check passes. `make check` separately checks all repository GIF heroes. |
@@ -47,10 +48,10 @@ For a focused rerun after a build:
 ```sh
 /tmp/bounds-contract-tests/bin/python -m unittest discover -s scripts/tests -v
 PYTHON_DOTENV_DISABLED=1 OPENAI_API_KEY= /tmp/bounds-contract-tests/bin/python -m unittest discover -s tools/photo-poster/tests -v
-node --test scripts/tests/analytics.test.cjs tools/photo-poster/tests/payload.test.cjs
+node --test scripts/tests/analytics.test.cjs scripts/tests/theme.test.cjs tools/photo-poster/tests/payload.test.cjs
 ```
 
 Visual review remains manual when changing the theme: check responsive layouts
-in light and dark, including reduced motion and the standalone `/arcade/` cabinet, on a preview. Screenshot matrices, fixed post selections,
+in light, dark and holiday, including reduced motion and the standalone `/arcade/` cabinet, on a preview. Screenshot matrices, fixed post selections,
 lightbox navigation assertions and performance measurements are not part of the
 contract suite.

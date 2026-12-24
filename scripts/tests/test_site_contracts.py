@@ -193,14 +193,23 @@ class SiteContracts(unittest.TestCase):
                             self.assertEqual(getattr(image, "n_frames", 1), 1)
         self.assertGreater(checked, 0, "No animated heroes exercised")
 
-    def test_every_page_offers_light_and_dark_in_the_header(self):
+    def test_every_page_offers_three_themes_in_the_header(self):
+        holiday_assets = []
+        for ext in ("css", "js"):
+            assets = list(PUBLIC.glob(f"{ext}/holiday.min.*.{ext}"))
+            self.assertEqual(len(assets), 1, assets)
+            holiday_assets.append("/" + assets[0].relative_to(PUBLIC).as_posix())
         for path in PUBLIC.rglob("*.html"):
             page = Page(path)
             if not page.meta.get("viewport"):
                 continue  # alias redirects
             with self.subTest(page=str(path.relative_to(PUBLIC))):
                 modes = [b.get("data-theme-mode") for b in page.header_buttons if b.get("data-theme-mode")]
-                self.assertEqual(modes, ["light", "dark"])
+                self.assertEqual(modes, ["light", "dark", "holiday"])
+                head = path.read_text().split("</head>", 1)[0]
+                for asset in holiday_assets:
+                    self.assertIn(asset, head)
+                    self.assertNotIn(asset, page.scripts + page.stylesheets)
                 self.assertEqual([b["data-theme-mode"] for b in page.header_buttons
                                   if b.get("data-theme-mode") and b.get("aria-pressed") == "true"], ["light"])
                 for b in page.header_buttons:

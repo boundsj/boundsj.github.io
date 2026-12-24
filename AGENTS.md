@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-- The bounds-ascii Hugo theme offers light and dark in the header. It uses `localStorage["bounds-crt"]` for explicit choices and follows system appearance otherwise. GitHub Pages uses Hugo Extended 0.154.5.
+- The bounds-ascii Hugo theme offers light, dark and holiday in the header. An explicit `localStorage["bounds-crt"]` choice (including migrated values) always wins. Otherwise use holiday until January 2, 2027 at 00:00 local time, then follow system appearance. Never persist an automatic choice. GitHub Pages uses Hugo Extended 0.154.5.
 - Personal blog with AI-generated and manual content
 - Built-in photo posting tool (FastAPI/Uvicorn app)
 - Deployed to GitHub Pages
@@ -13,7 +13,7 @@
 
 - `config.toml` - Site configuration
 - `content/posts/` - Blog posts (directories with index.md)
-- `themes/bounds-ascii/` - Light and dark share `css/main.css`. Inline `theme-init.js` applies the theme before paint. The deferred bundle contains `theme.js`, `analytics.js` and `site.js`. Only `/arcade/` adds `games.js`.
+- `themes/bounds-ascii/` - All themes share `css/main.css`. Only holiday loads the fingerprinted `css/holiday.css` and `js/holiday.js`. Inline `theme-init.js` applies the theme before paint. The deferred bundle contains `theme.js`, `analytics.js` and `site.js`. Only `/arcade/` adds `games.js`.
 - `scripts/sprites.mjs` generates the committed `themes/bounds-ascii/assets/sprites.svg` and `sprites.json` with `make sprites`. The cabinet uses `partial "sprite.html"` for static sprites and the game uses the JSON on canvas.
 - `content/arcade/_index.md` + `themes/bounds-ascii/layouts/arcade/list.html` - `/arcade/` (Bounds Invaders), in every theme: its cabinet is always dark (`css/arcade-cabinet.css`, scoped to `#cabinet`), the page around it follows the theme. A section page, not a post: `outputs: ["html"]`, so no feed and no listing; it embeds the newest 30 posts per channel as a JSON island
 - `themes/bounds-ascii/assets/js/games/invaders.js` runs only on `/arcade/`. **Lazy-loading rule** — keep the game out of the bundle and static script tags. Put its fingerprinted URL in `data-game-src`. The loader `js/games.js` handles high scores and fetches the game on a start press. Preserve keyboard and touch input, silent startup and pause on blur, hidden tab and scroll-away.
@@ -98,7 +98,7 @@ Every post is a bundle: `content/posts/<slug>/index.md` plus its images. Every b
 #### Verify locally before asking Jesse
 
 1. `make check`: private-host scan, GIF-hero WebPs, and a production build with the post checks. It must end with "All checks passed".
-2. `make preview` — open the tailnet link on a phone and on desktop. Check the post in light and dark, the hero (animated normally, a static poster or first frame under reduced motion, even without JavaScript, with no playback controls), the home page (the newest post shows once, with its hero), and `~/writing` or `~/photos`.
+2. `make preview` — open the tailnet link on a phone and on desktop. Check the post in light, dark and holiday, the hero (animated normally, a static poster or first frame under reduced motion, even without JavaScript, with no playback controls), the home page (the newest post shows once, with its hero), and `~/writing` or `~/photos`.
 3. Run `make test PYTHON_BIN=/path/to/test-venv/bin/python` for contract coverage (setup and coverage: `scripts/tests/README.md`). It builds production output and checks all published posts; no browser/server is needed. Do not restore fixed post/count assertions, screenshot matrices, DOM layout snapshots or dev-analytics event/path classification checks.
 4. Social preview: the built page's `og:image` should be the card you expect; check it in the page source of the `make preview` build.
 
@@ -107,6 +107,7 @@ Every post is a bundle: `content/posts/<slug>/index.md` plus its images. Every b
 ### Theme Customization
 
 - Keep light and dark looking and behaving like production. Change them in `main.css` and the templates. Keep ambient motion and tilt out of `.post-content`.
+- Holiday uses the dark base (including maps and the magazine). Keep its lights, snow, sleigh and tree out of the shared bundle and static markup. Pause hidden effects, provide still versions under reduced motion and remove decorations on exit.
 - Reserve Jersey 25 for the `/arcade/` cabinet at **18 px and up**. Keep its dark palette scoped to `#cabinet` in `arcade-cabinet.css` and check WCAG AA contrast for any new color pairs.
 
 **CRITICAL:** Never modify files in `themes/LoveIt/`

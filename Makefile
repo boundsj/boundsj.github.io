@@ -58,7 +58,7 @@ test: ## Build production output and run the contract suite (Python, Node, libwe
 	@hugo --cleanDestinationDir
 	@$(PYTHON_BIN) -m unittest discover -s scripts/tests -v
 	@PYTHON_DOTENV_DISABLED=1 OPENAI_API_KEY= $(PYTHON_BIN) -m unittest discover -s tools/photo-poster/tests -v
-	@node --test scripts/tests/analytics.test.cjs tools/photo-poster/tests/payload.test.cjs
+	@node --test scripts/tests/analytics.test.cjs scripts/tests/theme.test.cjs tools/photo-poster/tests/payload.test.cjs
 
 post: ## Start a writing post bundle: make post SLUG=my-post-slug
 	@test -n "$(SLUG)" || { echo "usage: make post SLUG=my-post-slug"; exit 2; }

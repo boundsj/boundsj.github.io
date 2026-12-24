@@ -1,4 +1,7 @@
-{{- /* Apply the saved or system theme before body paint. */ -}}
+{{- /* Publish holiday assets separately. Only the selected theme requests them. */ -}}
+{{- $css := resources.Get "css/holiday.css" | minify | fingerprint -}}
+{{- $js := resources.Get "js/holiday.js" | minify | fingerprint -}}
+{{- $assets := dict "css" $css.RelPermalink "cssSri" $css.Data.Integrity "js" $js.RelPermalink "jsSri" $js.Data.Integrity -}}
 {{- with resources.Get "js/theme-init.js" | minify -}}
-<script>{{ .Content | safeJS }}</script>
+<script>window.boundsHolidayAssets={{ $assets | jsonify | safeJS }};{{ .Content | safeJS }}</script>
 {{- end -}}

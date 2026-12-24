@@ -1,0 +1,145 @@
+/* Winter night. Keep the shared layout and the magazine's own dark edition. */
+/* The picker checks this before switching the root theme or mounting controls. */
+:root { --holiday-ready: 1; }
+:root[data-theme="holiday"] {
+  --holiday-play: running;
+  --bg-1: #0d191f;
+  --bg-2: #13242b;
+  --bg-3: #1c3038;
+  --fg-1: #f2eee2;
+  --fg-2: #c1d1d1;
+  --fg-3: #a1b5ba;
+  --accent: #ffcf86;
+  --border: #b7cdcd;
+  --rule: var(--border);
+  --selection-bg: #ffe1a7;
+  --selection-fg: #0d191f;
+  --sig-write: #8ad9e7;
+  --sig-photo: #ffca80;
+  --sig-bots: #ffa1ae;
+  --sig-ok: #84dfb9;
+  color-scheme: dark;
+}
+
+:root[data-holiday-paused] { --holiday-play: paused; }
+[data-theme="holiday"] .kc-theme-control { --theme-step: 2; --theme-glow: #ffbf67; }
+[data-theme="holiday"] .kc-progress__bar { background: linear-gradient(90deg, var(--sig), #ffce80); }
+[data-theme="holiday"] .kc-header {
+  padding-top: 36px;
+  border-top: 0;
+  border-bottom-color: #647e84;
+}
+[data-theme="holiday"] .kc-identity { min-height: 36px; }
+/* Reserve two buttons and their gap while the deferred script downloads. */
+[data-theme="holiday"] .kc-identity:not(:has(.holiday-tools))::after {
+  content: "";
+  flex: 0 0 74px;
+}
+@media (max-width: 800px) {
+  [data-theme="holiday"] .kc-identity { width: 100%; }
+  .holiday-tools { margin-left: auto; }
+  /* Leave clearance below the two-row sticky header for deep links. */
+  :root[data-theme="holiday"][data-magazine="1"] { scroll-padding-top: 144px; }
+  [data-theme="holiday"] #cabinet { scroll-margin-top: 144px; }
+}
+@media (min-width: 641px) and (max-width: 800px) {
+  [data-theme="holiday"] .kc-nav { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 350px) {
+  [data-theme="holiday"] .kc-brand { font-size: 15px; }
+  [data-theme="holiday"] .kc-theme-control { --pill-width: 28px; }
+}
+
+/* Give the lights and the sleigh their own strip above the navigation. */
+.holiday-sky, .holiday-lights { position: absolute; inset: 0 0 auto; height: 36px; overflow: hidden; pointer-events: none; }
+.holiday-lights { display: flex; }
+.holiday-lights span { position: relative; flex: none; }
+.holiday-lights i {
+  position: absolute;
+  width: 4px;
+  height: 7px;
+  margin-left: -2px;
+  transform-origin: top;
+  border-top: 3px solid #526358;
+  box-sizing: content-box;
+  border-radius: 1px 1px 50% 50% / 1px 1px 75% 75%;
+  background: radial-gradient(ellipse, #fff9d9 12%, currentColor 72%);
+  box-shadow: 0 2px 5px currentColor, 0 3px 14px currentColor;
+}
+
+.holiday-tools { display: inline-flex; gap: 2px; }
+.holiday-tools button, .holiday-tree {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.holiday-tools button { width: 36px; height: 36px; color: var(--fg-2); border-radius: 6px; }
+.holiday-tools button:hover { color: var(--fg-1); background: var(--bg-3); }
+.holiday-tools button[aria-pressed="true"] { color: #ffcf86; background: var(--bg-3); box-shadow: inset 0 -2px currentColor; }
+.holiday-tree { margin: 0 auto 8px; }
+.holiday-tree circle { filter: drop-shadow(0 0 1.4px #ffbd5e); }
+.holiday-star { filter: drop-shadow(0 0 3px #ffb657); }
+.holiday-stars { opacity: 0; }
+.holiday-tree[aria-pressed="true"] .holiday-stars { opacity: 1; }
+.holiday-tree:is(:hover, :focus-visible) .holiday-star { fill: #fffbea; }
+
+/* Keep the flakes behind opaque surfaces, including the cabinet and prose. */
+.holiday-snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+[data-theme="holiday"] body:has(.holiday-snow) .post-content { background-color: var(--bg-1); }
+[data-theme="holiday"] body:has(.holiday-snow) .mag-issue { background-color: var(--mag-bg); }
+.holiday-snow i { position: absolute; top: var(--still-y); aspect-ratio: 1; background: #ebfaff; border-radius: 50%; }
+.holiday-flight { position: absolute; top: 2px; right: 5%; height: 32px; pointer-events: none; }
+.holiday-sky:has(.holiday-flight) .holiday-lights { opacity: .32; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-lights i, .holiday-tree circle {
+    animation: holiday-glow 6.7s ease-in-out infinite;
+    animation-play-state: var(--holiday-play);
+  }
+  .holiday-lights span:nth-child(even) i, .holiday-tree circle:nth-child(odd) { animation-duration: 8.1s; }
+  .holiday-tree circle:nth-child(3n) { animation-delay: -3s; }
+  .holiday-stars, .holiday-lights { transition: opacity .4s; }
+  [data-holiday-paused] :is(.holiday-stars, .holiday-lights) { transition: none; }
+  .holiday-snow i {
+    top: 0;
+    animation: holiday-fall linear infinite;
+    animation-play-state: var(--holiday-play);
+  }
+  .holiday-flight {
+    left: 0;
+    right: auto;
+    animation: holiday-cross 36s linear both;
+    animation-play-state: var(--holiday-play);
+  }
+  .holiday-flight svg {
+    animation: holiday-rise 3s ease-in-out infinite alternate;
+    animation-play-state: var(--holiday-play);
+  }
+  .holiday-trail {
+    animation: holiday-glow 1.6s ease-in-out infinite;
+    animation-play-state: var(--holiday-play);
+  }
+}
+@keyframes holiday-glow {
+  0%, 40%, 66%, 100% { opacity: .96; }
+  23%, 58% { opacity: .68; }
+  50%, 83% { opacity: .84; }
+}
+@keyframes holiday-fall {
+  from { transform: translate3d(0, -4px, 0); }
+  30% { transform: translate3d(12px, 30vh, 0); }
+  70% { transform: translate3d(-15px, 70vh, 0); }
+  to { transform: translate3d(6px, 100vh, 0); }
+}
+@keyframes holiday-cross {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100vw); }
+}
+@keyframes holiday-rise {
+  from { transform: translateY(3px) rotate(2deg); }
+  to { transform: translateY(-2px) rotate(-2deg); }
+}
