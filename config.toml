@@ -40,14 +40,6 @@ enableEmoji = true
 [pagination]
   pagerSize = 12
 
-# Preserve the default static directory alongside the optional Vite build.
-[[module.mounts]]
-  source = "static"
-  target = "static"
-[[module.mounts]]
-  source = "gallery/dist"
-  target = "static/gallery"
-
 # Main navigation
 [menu]
   [[menu.main]]
@@ -87,7 +79,7 @@ enableEmoji = true
   description = "Portfolio, blog, photos, and assorted works of Jesse Bounds"
   images = ["/social-default.png"]
 
-  # Controls the header and footer links. The static exhibit remains directly accessible.
+  # Controls the header and footer links. The page and the galleries stay where they are.
   [params.gallery]
     enabled = true
 

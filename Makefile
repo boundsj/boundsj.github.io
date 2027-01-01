@@ -8,7 +8,7 @@ MAGENTA := \033[0;35m
 RESET := \033[0m
 BOLD := \033[1m
 
-.PHONY: help gallery-demo serve preview preview-stop check test check-private-hosts webp sprites post photo-poster
+.PHONY: help serve preview preview-stop check test check-private-hosts webp sprites post photo-poster
 
 help: ## Show this help message
 	@echo "$(BOLD)$(MAGENTA)bounds.dev$(RESET) - Available commands:\n"
@@ -17,24 +17,6 @@ help: ## Show this help message
 	@echo "$(CYAN)Targets:$(RESET)"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(GREEN)%-15s$(RESET) %s\n", $$1, $$2}'
 	@echo ""
-
-# A plain Hugo build mounts the most recent Vite output. Prepare it on fresh
-# checkouts and after edits, skipping sites without the optional Gallery.
-ifneq ($(wildcard gallery/package.json),)
-serve preview check test gallery-demo: gallery/dist/index.html
-
-gallery/node_modules/.package-lock.json: gallery/package-lock.json
-	@npm --prefix gallery ci
-
-gallery/dist/index.html: gallery/node_modules/.package-lock.json gallery/index.html gallery/package.json \
-		gallery/vite.config.ts gallery/tsconfig.json gallery/runtime.json gallery/scripts/stage.mjs \
-		$(shell find gallery/src gallery/assets gallery/runtime)
-	@npm --prefix gallery run build
-endif
-
-gallery-demo: ## Serve the site with Gallery at http://127.0.0.1:1313/gallery/
-	@python3 scripts/gif-heroes.py build --if-available
-	@node gallery/scripts/demo.mjs
 
 serve: ## Build and serve the site with live reload
 	@python3 scripts/gif-heroes.py build --if-available
@@ -76,6 +58,7 @@ test: ## Build production output and run the contract suite (Python, Node, libwe
 	@hugo --cleanDestinationDir
 	@$(PYTHON_BIN) -m unittest discover -s scripts/tests -v
 	@PYTHON_DOTENV_DISABLED=1 OPENAI_API_KEY= $(PYTHON_BIN) -m unittest discover -s tools/photo-poster/tests -v
+	@node --test 'tools/gallery-publisher/test/*.test.mjs'
 	@node --test scripts/tests/analytics.test.cjs scripts/tests/theme.test.cjs tools/photo-poster/tests/payload.test.cjs
 
 post: ## Start a writing post bundle: make post SLUG=my-post-slug

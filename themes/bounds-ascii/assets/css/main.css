@@ -504,6 +504,9 @@ html:not([data-theme]) .kc-theme-option[aria-pressed="true"],
 .kc-entry__meta { font-size: 12px; color: var(--fg-3); margin: 0 0 8px; }
 .kc-entry__desc { font-size: 14px; color: var(--fg-2); margin: 0; }
 .kc-entry .kc-post__tags { position: relative; z-index: 1; margin: 10px 0 0; }
+/* With a picture beside the words, as on /gallery/. */
+.kc-entry--picture { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 20px; align-items: center; }
+.kc-entry__img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0; border-radius: var(--radius-ui); }
 
 /* ---------- PHOTO CONTACT SHEET ---------- */
 .kc-sheet { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px;
@@ -850,6 +853,7 @@ main:focus-visible { outline: none; }
   .kc-post__tags, .kc-door__tags { row-gap: 14px; }
   .kc-door__newest { display: none; }
   .kc-entry { padding: 12px 10px 12px 14px; }
+  .kc-entry--picture { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .kc-back { min-height: 44px; }
   .kc-status__a, .kc-status__brand { min-height: 44px; }
 

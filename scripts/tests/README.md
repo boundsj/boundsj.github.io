@@ -2,9 +2,7 @@
 
 Run from the repository root with Hugo Extended (Pages uses 0.154.5), Python 3,
 Node.js with `node:test`, and libwebp (`brew install webp` or `apt install webp`).
-The contracts run without a browser or preview server. With Gallery present,
-Make uses npm to install locked dependencies on first use and builds stale or
-missing Vite output. See [Gallery setup](../../gallery/README.md).
+The contracts run without a browser or preview server.
 Install the Python dependencies once in an isolated environment:
 
 ```sh
@@ -26,7 +24,9 @@ and deploy preflight, independent of test dependencies.
 | `test_site_contracts.py` | Published photo front matter has title, description, zoned date, draft boolean, tags, photos category and a real featured-image resource. Explicit alt or the caption supplies alt text. Optional EXIF tables have Attribute/Value columns and Camera plus available Focal Length/Aperture/ISO rows. |
 | `test_site_contracts.py` | All published posts appear across `/posts/` pagination; the newest post is the first titled item on the archive and home (date ties allowed). `hiddenFromHomePage` excludes only home entries, not archive entries. |
 | `test_site_contracts.py` | Every built GIF hero offers a still as the first native picture source for reduced motion, and the referenced image has one frame. This checks the HTML contract that works without JavaScript. |
-| `test_site_contracts.py` | Hugo pages offer light, dark and holiday as labelled buttons with `aria-pressed`. Holiday assets are fingerprinted and loaded conditionally. Gallery ships its own dark shell, relative home link, module and static files. |
+| `test_site_contracts.py` | Hugo pages offer light, dark and holiday as labelled buttons with `aria-pressed`. Holiday assets are fingerprinted and loaded conditionally. |
+| `test_site_contracts.py` | `/gallery/` has one row with a picture for every `data/gallery/*.json`, newest first. Every gallery is published byte for byte from `static/gallery/`, with its own dark shell and a relative link back. |
+| `tools/gallery-publisher/test/publish.test.mjs` | The gallery publisher against a temporary repository with stand-ins for GitHub and Hugo: new, update, nothing changed, others' commits, forks, leaks, interruption. Its own files hold no secrets or private paths. |
 | `theme.test.cjs` | Saved and migrated preferences, holiday CSS failure recovery, automatic holiday through January 1, 2027 local time, and system appearance after the cutoff, including wake and page restore. |
 | `test_site_contracts.py` | Only `/arcade/` links the cabinet stylesheet and game loader bundle and shows sprites. Bounds Invaders loads on demand. The page stays in the sitemap and out of feeds and post listings. |
 | `test_site_contracts.py` | The committed sprites match `scripts/sprites.mjs` (`--check`). Every cabinet `<use href="…#id">` resolves to a symbol in one fingerprinted sheet. |

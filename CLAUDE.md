@@ -6,7 +6,7 @@ See @AGENTS.md for complete project documentation, architecture, and guidelines.
 
 ### Development Commands
 
-Use `make gallery-demo` for Hugo with Gallery mounted at `/gallery/`. See [gallery/README.md](gallery/README.md) for setup and the `params.gallery.enabled` switch.
+The galleries under `/gallery/` are finished builds. See [tools/gallery-publisher](tools/gallery-publisher/README.md) for how they get here.
 
 ```bash
 hugo --cleanDestinationDir    # Build site

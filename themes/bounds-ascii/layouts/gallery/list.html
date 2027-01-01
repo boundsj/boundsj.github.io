@@ -1,0 +1,25 @@
+{{ define "main" }}
+{{- /* /gallery/: one row for each file in data/gallery, the newest first. The galleries themselves are finished
+       sites of their own in static/gallery/<id>/, dark in every theme. tools/gallery-publisher writes both. */ -}}
+{{- $galleries := slice -}}
+{{- range $id, $g := site.Data.gallery }}{{ $galleries = $galleries | append (merge $g (dict "id" $id)) }}{{ end -}}
+<div class="kc-archive" data-kind="page">
+  <h1 class="kc-pagetitle"><span class="kc-prompt" aria-hidden="true">$</span> <span aria-hidden="true">~/</span>gallery</h1>
+  <p class="kc-lede">{{ .Description }}</p>
+  <ol class="kc-entries" data-ui="gallery_list">
+    {{- range $i, $g := sort $galleries "published" "desc" }}
+    <li class="kc-entry kc-entry--picture" data-kind="page">
+      {{- with resources.Get (printf "gallery/%s.jpg" $g.id) }}
+      {{- $small := .Fill "400x225 webp q80" }}{{ $medium := .Fill "800x450 webp q80" }}{{ $large := .Fill "1280x720 webp q80" }}
+      <img class="kc-entry__img" src="{{ $medium.RelPermalink }}" srcset="{{ $small.RelPermalink }} 400w, {{ $medium.RelPermalink }} 800w, {{ $large.RelPermalink }} 1280w" sizes="(max-width: 600px) calc(100vw - 60px), 320px" width="800" height="450" alt=""{{ if ge $i 2 }} loading="lazy"{{ end }} decoding="async">
+      {{- else }}{{ errorf "gallery %q has no picture: assets/gallery/%s.jpg is missing" $g.id $g.id }}
+      {{- end }}
+      <div class="kc-entry__text">
+        <h2 class="kc-entry__title"><a class="kc-entry__link" href="{{ printf "gallery/%s/" $g.id | relURL }}" data-content-id="{{ $g.id }}" data-kind="gallery">{{ $g.title }}</a></h2>
+        <p class="kc-entry__desc">{{ $g.description }}</p>
+      </div>
+    </li>
+    {{- end }}
+  </ol>
+</div>
+{{ end }}
