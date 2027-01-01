@@ -1,0 +1,9 @@
+{
+  "format": "gallery-publisher/1",
+  "id": "bounds-dev",
+  "title": "bounds.dev",
+  "run": ["node", "publish.mjs"],
+  "button": "Create Pull Request",
+  "home": { "text": "Gallery", "href": "../" },
+  "limits": { "title": 40, "description": 160 }
+}

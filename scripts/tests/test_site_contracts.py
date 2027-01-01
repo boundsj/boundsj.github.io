@@ -3,6 +3,7 @@ import csv
 from datetime import datetime
 from html.parser import HTMLParser
 import io
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -14,7 +15,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "public"
-GALLERY = PUBLIC / "gallery/index.html"
+GALLERY = PUBLIC / "gallery"
+GALLERIES = sorted(p.stem for p in (ROOT / "data/gallery").glob("*.json"))
+# Finished sites of their own, with their own shell and theme.
+EXHIBITS = [GALLERY / name / "index.html" for name in GALLERIES]
 
 
 def frontmatter(path):
@@ -194,19 +198,30 @@ class SiteContracts(unittest.TestCase):
                             self.assertEqual(getattr(image, "n_frames", 1), 1)
         self.assertGreater(checked, 0, "No animated heroes exercised")
 
-    def test_gallery_is_mounted_with_its_own_dark_shell(self):
-        dist = ROOT / "gallery/dist"
-        if not (ROOT / "gallery/package.json").exists():
-            self.skipTest("Gallery is not installed")
-        self.assertEqual(GALLERY.read_bytes(), (dist / "index.html").read_bytes())
-        page = Page(GALLERY)
-        self.assertEqual(page.meta.get("color-scheme"), "dark")
-        self.assertIn("../", page.links)
-        self.assertTrue(page.scripts)
-        for file in dist.rglob("*"):
-            if file.is_file():
-                published = GALLERY.parent / file.relative_to(dist)
-                self.assertEqual(published.stat().st_size, file.stat().st_size, published)
+    def test_gallery_index_leads_to_every_gallery_newest_first(self):
+        entries = {name: json.loads((ROOT / f"data/gallery/{name}.json").read_text()) for name in GALLERIES}
+        index = Page(GALLERY / "index.html")
+        rows = [href for href in index.headings if href.startswith("/gallery/")]
+        self.assertEqual(sorted(rows), [f"/gallery/{name}/" for name in GALLERIES])
+        dates = [entries[href.split("/")[2]]["published"] for href in rows]
+        self.assertEqual(dates, sorted(dates, reverse=True))
+        self.assertEqual(len(index.images), len(GALLERIES))
+        for entry in entries.values():
+            self.assertTrue(entry["title"].strip() and entry["description"].strip())
+
+    def test_galleries_ship_untouched_with_their_own_dark_shell(self):
+        for name, path in zip(GALLERIES, EXHIBITS):
+            with self.subTest(gallery=name):
+                source = ROOT / "static/gallery" / name
+                self.assertEqual(path.read_bytes(), (source / "index.html").read_bytes())
+                page = Page(path)
+                self.assertEqual(page.meta.get("color-scheme"), "dark")
+                self.assertIn("../", page.links)
+                self.assertTrue(page.scripts)
+                for file in source.rglob("*"):
+                    if file.is_file():
+                        published = path.parent / file.relative_to(source)
+                        self.assertEqual(published.stat().st_size, file.stat().st_size, published)
 
     def test_hugo_pages_offer_three_themes_in_the_header(self):
         holiday_assets = []
@@ -215,8 +230,8 @@ class SiteContracts(unittest.TestCase):
             self.assertEqual(len(assets), 1, assets)
             holiday_assets.append("/" + assets[0].relative_to(PUBLIC).as_posix())
         for path in PUBLIC.rglob("*.html"):
-            if path == GALLERY:
-                continue  # Vite owns this page and its theme.
+            if path in EXHIBITS:
+                continue  # A finished gallery owns its page and its theme.
             page = Page(path)
             if not page.meta.get("viewport"):
                 continue  # alias redirects
@@ -251,7 +266,7 @@ class SiteContracts(unittest.TestCase):
                     self.assertNotIn(marker, html)
                 self.assertFalse([s for s in page.scripts if "/js/arcade" in s or "/js/fx" in s])
                 self.assertEqual(any("/js/bundle-arcade." in s for s in page.scripts), arcade_page)
-                self.assertEqual(any("/css/main." in s for s in page.stylesheets), path != GALLERY)
+                self.assertEqual(any("/css/main." in s for s in page.stylesheets), path not in EXHIBITS)
                 sheets = [s for s in page.stylesheets if "arcade" in s]
                 self.assertEqual(sheets and [s.split("/")[-1].split(".")[0] for s in sheets],
                                  ["arcade-cabinet"] if arcade_page else [])

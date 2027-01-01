@@ -19,6 +19,7 @@
 - `themes/bounds-ascii/assets/js/games/invaders.js` runs only on `/arcade/`. **Lazy-loading rule** — keep the game out of the bundle and static script tags. Put its fingerprinted URL in `data-game-src`. The loader `js/games.js` handles high scores and fetches the game on a start press. Preserve keyboard and touch input, silent startup and pause on blur, hidden tab and scroll-away.
 - `themes/LoveIt/` - Vendored theme (NEVER modify directly)
 - `layouts/` - Root overrides that take precedence over theme templates
+- `/gallery/` - `layouts/gallery/list.html` in the theme shows one row per `data/gallery/<id>.json`, with `assets/gallery/<id>.jpg`. The galleries are finished builds in `static/gallery/<id>/`. Never edit those by hand: they come from Gallery Builder through [tools/gallery-publisher](tools/gallery-publisher/README.md), one pull request per gallery. `params.gallery.enabled` controls the header and footer links
 - `static/` - Static assets
 - `public/` - Generated site (gitignored)
 
@@ -27,7 +28,6 @@
 - `Makefile` - Common tasks
   - `make serve` - Draft-enabled Hugo dev server on :1313, bound to 0.0.0.0, writing to ignored `.preview/` (makes missing GIF-hero WebPs first)
   - `make preview` - Draft-enabled tailnet/LAN preview on :1314 under `/bounds-preview/`, writing to ignored `.preview/`
-  - `make gallery-demo` - Run Hugo with Gallery mounted at `/gallery/` locally. `params.gallery.enabled` controls the public links. See [gallery/README.md](gallery/README.md).
   - `make post SLUG=…` - Scaffold a writing post from `archetypes/writing/`
   - `make test` - Production build plus the small Python/Node contract suite (setup: `scripts/tests/README.md`)
   - `make check` - Private hosts, GIF-hero WebPs, a fresh sprite sheet, and a production build with post checks
@@ -35,6 +35,7 @@
   - `make sprites` - Regenerate the sprite sheet after editing `scripts/sprites.mjs` (Node), then commit both outputs
   - `make photo-poster` - FastAPI/Uvicorn app on :8000; first kills processes on that port and installs Python requirements
 - `tools/photo-poster/` - FastAPI app for creating photo posts with EXIF
+- `tools/gallery-publisher/` - Node program that Gallery Builder runs to publish a gallery here as a pull request. This repository is public: no secrets, private paths or hosts in it (its tests check)
 
 ## Development Workflow
 

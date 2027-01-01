@@ -1,0 +1,1 @@
+import{Rr as e,n}from"./stage-CwYs4hag.js";var{Fn:t,positionWorld:r,uniform:i}=n,a=i(1),o=i(new e),s=r.mul(a).add(o),c=t(([e],n)=>{let t=e.z.div(e.w);return n.renderer.coordinateSystem===2001?t:t.mul(.5).add(.5)});function l(e){a.value=e.unit*100,o.value.copy(e.origin).multiplyScalar(100)}export{s as n,l as r,c as t};

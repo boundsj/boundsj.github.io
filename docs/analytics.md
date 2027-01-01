@@ -38,7 +38,7 @@ The Hugo site has 12 custom events. The [Gallery](#gallery) has separate simulat
 
 | Event | Fires on | Parameters |
 | --- | --- | --- |
-| `select_content` (GA4 recommended) | Choosing a specific post: listing rows, the latest-post title or hero, writing entries, older/newer links, the lightbox's "open post", and links to `/posts/<slug>/` inside article text | `content_type` (`writing`, `photo`, `bots`, or `post` when a link inside article text doesn't say), `content_id` (post slug), `ui_location` |
+| `select_content` (GA4 recommended) | Choosing a specific post: listing rows, the latest-post title or hero, writing entries, galleries, older/newer links, the lightbox's "open post", and links to `/posts/<slug>/` inside article text | `content_type` (`writing`, `photo`, `bots`, `gallery`, or `post` when a link inside article text doesn't say), `content_id` (post slug), `ui_location` |
 | `nav_click` | Index-level navigation: header nav, status-bar footer, channel chips, back links, door buttons, 404 buttons, tag/category chips, "all posts", pager, "↑ top", other internal links | `nav_item` (`home`, `writing`, `issues`, `gallery`, `photos`, `posts`, `about`, `bots`, `tags`, `categories`, `top`, `page`), `ui_location` |
 | `theme_change` | A theme control press that changes the applied theme | `theme_from`, `theme_to` (`light`, `dark` or `holiday`) |
 | `outbound_click` | A link to another site, except the social profiles | `link_domain` (no `www.`), `link_path`, `ui_location` |
@@ -51,7 +51,7 @@ The Hugo site has 12 custom events. The [Gallery](#gallery) has separate simulat
 | `code_copy` | A code block's copy button | `content_id`, `code_language` |
 | `page_not_found` | The 404 page loads | none |
 
-`ui_location` comes from the nearest `data-ui` attribute in the templates: `header`, `footer`, `home_profile`, `door`, `home_latest`, `home_list`, `archive_latest`, `archive`, `chips`, `pager`, `writing_list`, `photo_grid`, `post_body` (default inside article text), `post_nav`, `post_crosslink`, `post_hero`, `back_link`, `about`, `terms`, `404`, `lightbox`, `page` (anything else). The photo strips use `data-photo-group` for the same purpose (`home_door`, `photo_grid`, `post_crosslink`, `post_hero`). `photo_open` also has a fallback, `ui_location: "photo"`, for a photo link that sits outside any `data-photo-group` (`site.js`, `openLightbox`). No current template produces it, because the post hero, the strips and the contact sheet are all grouped; if `photo` ever shows up in reports, a new template is missing its `data-photo-group`.
+`ui_location` comes from the nearest `data-ui` attribute in the templates: `header`, `footer`, `home_profile`, `door`, `home_latest`, `home_list`, `archive_latest`, `archive`, `chips`, `pager`, `writing_list`, `gallery_list`, `photo_grid`, `post_body` (default inside article text), `post_nav`, `post_crosslink`, `post_hero`, `back_link`, `about`, `terms`, `404`, `lightbox`, `page` (anything else). The photo strips use `data-photo-group` for the same purpose (`home_door`, `photo_grid`, `post_crosslink`, `post_hero`). `photo_open` also has a fallback, `ui_location: "photo"`, for a photo link that sits outside any `data-photo-group` (`site.js`, `openLightbox`). No current template produces it, because the post hero, the strips and the contact sheet are all grouped; if `photo` ever shows up in reports, a new template is missing its `data-photo-group`.
 
 **Classification order.** A click is classified once, in this order: `mailto:` → `email_click`; an `index.xml` feed → `rss_click`; `data-social` → `social_click`; another host → `outbound_click`. On this site: a same-page anchor (only `#top` is reported, as `nav_click`); then a photo link (a plain click is left to the lightbox; a modified click goes by destination, so a post page is `select_content` with `content_type: photo`, and an image file is `photo_open` with `method: new_tab`); then a post page → `select_content`; `data-nav` → `nav_click`; the pager; and any other page → `nav_click` with `page`. Keyboard Enter on a link produces a click, so it is classified the same way.
 
@@ -61,13 +61,15 @@ The Hugo site has 12 custom events. The [Gallery](#gallery) has separate simulat
 
 ## Gallery
 
-GitHub Pages serves [Gallery](https://www.bounds.dev/gallery/) with the rest of the site. Its Vite entry point initializes `G-LT0HKHY2J5` before importing the simulator. In `gallery/src/telemetry.ts`, `import.meta.env.PROD` and an exact HTTPS host match (`www.bounds.dev` or `bounds.dev`) are both required to load Google. Keep these hosts in sync with `params.analytics.hosts`. Local demos, previews and Vite development builds log only to `console.debug` and `window.__boundsAnalytics`.
+`/gallery/` is a Hugo page that lists the galleries. Choosing one sends `select_content` with `content_type=gallery`, the gallery's name as `content_id` (`mac-studio`, `xerox-alto`) and `ui_location=gallery_list`. The galleries themselves are finished sites under `/gallery/<id>/`, made with Gallery Builder. Their code is not in this repository.
 
-Gallery applies the query and referrer rules above. It reads `analytics_debug=1` before cleaning the address with `history.replaceState`. If that fails, tracking stays local. To verify a live visit, open [Gallery in debug mode](https://www.bounds.dev/gallery/?analytics_debug=1) and check GA4 DebugView for the page view and simulator events.
+Only the Mac Studio counts its own visits. It initializes `G-LT0HKHY2J5` before loading the simulator, and only on `https://www.bounds.dev` and `https://bounds.dev`. Everywhere else its events stay in `window.__boundsAnalytics` and the debug console. Keep these hosts in sync with `params.analytics.hosts`.
 
-Filter Users and Views by page path `/gallery/` and `content_group=gallery`. A single config generates one page view, even when a coarse-pointer visitor declines the download. The local array starts with a query-free page view. Compare visits with `sim_ready` and `sim_error` to distinguish startup outcomes. The simulator has a fixed dark presentation and leaves the Hugo theme preference alone.
+It applies the query and referrer rules above. It reads `analytics_debug=1` before cleaning the address with `history.replaceState`. If that fails, tracking stays local. To verify a live visit, open [the Mac Studio in debug mode](https://www.bounds.dev/gallery/mac-studio/?analytics_debug=1) and check GA4 DebugView for the page view and simulator events.
 
-Hugo sends `nav_click` with `nav_item=gallery` from `header` or `footer`. The return link sends `nav_click` with `nav_item=home` from `sim_shell`, `sim_menu` or `sim_error`. Each `sim_*` event carries `content_id=mac-studio` and current `mode` (loading, title, tour, flight or voyage).
+`content_group=gallery` covers the index and the Mac Studio. Tell them apart by page path: until the index page arrived, the Mac Studio was at `/gallery/`. A single config generates one page view, even when a coarse-pointer visitor declines the download. Compare visits with `sim_ready` and `sim_error` to distinguish startup outcomes. The simulator has a fixed dark presentation and leaves the Hugo theme preference alone.
+
+Hugo sends `nav_click` with `nav_item=gallery` from `header` or `footer`. The simulator's return link sends the same from `sim_shell`, `sim_menu` or `sim_error`. Each `sim_*` event carries `content_id=mac-studio` and current `mode` (loading, title, tour, flight or voyage).
 
 | Event | Trigger and extra parameters |
 | --- | --- |
@@ -83,7 +85,7 @@ Hugo sends `nav_click` with `nav_item=gallery` from `header` or `footer`. The re
 | `sim_quality_change` | Changed `quality_from` to `quality_to` (high, ultra or overdrive). |
 | `sim_audio_toggle` | Mute changed via keyboard or mixer, with `audio_state` muted or unmuted. |
 
-Register the event fields you want to analyze as event-scoped dimensions. Shader warmup, repeated frames, automatic job loops, sliders and saved defaults do not count as feature choices. Never send Places search text, device measurements, raw keys, pointer coordinates or custom visitor IDs. See [the demo and verification commands](../gallery/README.md).
+Register the event fields you want to analyze as event-scoped dimensions. Shader warmup, repeated frames, automatic job loops, sliders and saved defaults do not count as feature choices. Never send Places search text, device measurements, raw keys, pointer coordinates or custom visitor IDs.
 
 ## Overlap with Enhanced Measurement
 
@@ -110,7 +112,7 @@ No custom event reuses an Enhanced Measurement or reserved name.
 ## Verifying
 
 - **Automated privacy contracts:** run `make test` (setup: [contract tests](../scripts/tests/README.md)). `scripts/tests/analytics.test.cjs` executes the built production snippet and event layer in Node, records gtag calls, and checks query/email stripping and safe campaign attribution. It uses no browser or network and does not load Google's tag or test Enhanced Measurement behavior.
-- **Manual inspection:** local events are visible in `__boundsAnalytics` and the console. Use the local demo to verify navigation and UI selections in the browser. Run `npm --prefix gallery test` for Gallery event and privacy contracts.
+- **Manual inspection:** local events are visible in `__boundsAnalytics` and the console. Use a local server to verify navigation and UI selections in the browser.
 - **GA DebugView (live site, optional):** visit `https://www.bounds.dev/?analytics_debug=1`. The query string is not sent, but it turns on `debug_mode` for that page view, so events appear in Admin → DebugView.
 
 ## Optional GA admin steps (Jesse)
