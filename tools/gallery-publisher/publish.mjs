@@ -51,7 +51,7 @@ export async function publish(site, request, { today, onCheckout = () => {} }) {
     }
     progress(0.25, 'putting the gallery in its place');
     const live = await site.entry(id);
-    await writeEntry(copy.root, request, today);
+    await writeEntry(copy.root, request, today, site);
     const mine = Object.values(placesOf(id));
     // Nothing that a rule in .gitignore happens to match may be missing later.
     await copy.git('add', '--force', '--all', '--', ...mine);

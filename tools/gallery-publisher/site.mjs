@@ -41,11 +41,15 @@ export class Site {
   constructor(root, { github = 'gh' } = {}) {
     this.root = root;
     this.gh = github;
-    this.address = /^baseURL\s*=\s*['"]([^'"]+)/m.exec(readFileSync(path.join(root, 'config.toml'), 'utf8'))[1].replace(/\/$/, '');
+    const config = readFileSync(path.join(root, 'config.toml'), 'utf8'), of = (key) => new RegExp(`^${key}\\s*=\\s*['"]([^'"]+)`, 'm').exec(config)[1];
+    this.address = of('baseURL').replace(/\/$/, '');
+    this.title = of('title');
   }
 
   git(...args) { return run('git', args, { cwd: this.root }).then((r) => r.out); }
   url(id) { return `${this.address}/gallery/${id}/`; }
+  /** Where the index page (themes/bounds-ascii/layouts/gallery/list.html) publishes the picture as it came. */
+  pictureUrl(id) { return `${this.address}/gallery/${id}.jpg`; }
 
   fetch(branch) { return this.git('fetch', '--quiet', '--no-tags', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`); }
 
@@ -103,6 +107,8 @@ export async function buildSite({ root, folder }, id) {
   const [index, built, given] = await Promise.all([path.join(out, 'gallery/index.html'), path.join(out, page), path.join(root, 'static', page)].map((f) => readFile(f, 'utf8').catch(() => '')));
   if (!given || built !== given) throw new Error(`The built site does not have /gallery/${id}/.`);
   if (!new RegExp(`href=["']?[^"' >]*/gallery/${id}/`).test(index)) throw new Error(`The index page does not lead to /gallery/${id}/.`);
+  const [shared, picture] = await Promise.all([path.join(out, `gallery/${id}.jpg`), path.join(root, placesOf(id).image)].map((f) => readFile(f).catch(() => null)));
+  if (!picture || !shared?.equals(picture)) throw new Error(`The built site does not have the picture /gallery/${id}.jpg.`);
   const bytes = await bytesIn(out);
   if (bytes > FULL) throw new Error(`With this gallery the site would be ${(bytes / 1e9).toFixed(2)} GB, and GitHub Pages takes 1 GB.`);
   return { bytes, isNearlyFull: bytes > NEARLY };

@@ -19,7 +19,7 @@ It needs `git`, `gh` (signed in) and `mise`, which gets the Hugo version that `.
 | Place | What |
 | --- | --- |
 | `data/gallery/<id>.json` | title, description, the day it was first published, and a hash of what it was built from |
-| `assets/gallery/<id>.jpg` | the picture on [the index page](https://www.bounds.dev/gallery/) |
+| `assets/gallery/<id>.jpg` | the picture on [the index page](https://www.bounds.dev/gallery/), and the one a shared link shows |
 | `static/gallery/<id>/` | the finished gallery. Don't edit it. Change it in Gallery Builder and publish again |
 
 To take a gallery down, delete these three.
@@ -28,8 +28,9 @@ To take a gallery down, delete these three.
 
 1. It gets a fresh copy of `main` in a temporary folder. Your own checkout is never touched.
 2. It looks through every file for keys, private addresses and paths of a computer.
-3. It builds the whole site the way the deploy does and checks that the gallery is there.
-4. It pushes a branch called `gallery/<id>-` and eight random letters and opens a pull request. If one is open already, it adds to that one.
+3. It adds the tags for shared links to the gallery's page: title, description and the picture of the index page.
+4. It builds the whole site the way the deploy does and checks that the gallery is there.
+5. It pushes a branch called `gallery/<id>-` and eight random letters and opens a pull request. If one is open already, it adds to that one.
 
 It never merges, never force-pushes and never pushes to `main`. If nothing has changed, it says so and does nothing.
 

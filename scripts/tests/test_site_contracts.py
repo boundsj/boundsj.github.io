@@ -223,6 +223,19 @@ class SiteContracts(unittest.TestCase):
                         published = path.parent / file.relative_to(source)
                         self.assertEqual(published.stat().st_size, file.stat().st_size, published)
 
+    def test_shared_gallery_links_show_the_picture_of_the_index_page(self):
+        for name, path in zip(GALLERIES, EXHIBITS):
+            with self.subTest(gallery=name):
+                entry, meta = json.loads((ROOT / f"data/gallery/{name}.json").read_text()), Page(path).meta
+                self.assertEqual((meta.get("og:title"), meta.get("og:description")), (entry["title"], entry["description"]))
+                self.assertEqual(meta.get("twitter:card"), "summary_large_image")
+                address = meta.get("og:image", "").split("?")[0]
+                self.assertEqual(address, f"https://www.bounds.dev/gallery/{name}.jpg")
+                picture = GALLERY / f"{name}.jpg"
+                self.assertEqual(picture.read_bytes(), (ROOT / f"assets/gallery/{name}.jpg").read_bytes())
+                with Image.open(picture) as image:
+                    self.assertEqual([str(n) for n in image.size], [meta.get("og:image:width"), meta.get("og:image:height")])
+
     def test_hugo_pages_offer_three_themes_in_the_header(self):
         holiday_assets = []
         for ext in ("css", "js"):
