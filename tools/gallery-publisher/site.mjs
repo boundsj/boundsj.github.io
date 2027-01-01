@@ -11,6 +11,9 @@ import { placesOf } from './entry.mjs';
 const FULL = 1e9, NEARLY = 0.85e9;
 const BASE = 'main';
 
+// An app that was started from the Dock does not know where a shell finds its programs.
+const PATH = [process.env.PATH, path.join(os.homedir(), '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin'].join(path.delimiter);
+
 const running = new Set();
 /** Ends what was started here. Called when this program is told to stop. */
 export const stopAll = () => { for (const child of running) child.kill('SIGTERM'); };
@@ -19,7 +22,7 @@ export const stopAll = () => { for (const child of running) child.kill('SIGTERM'
 export function run(command, args, { cwd, accept = [0] } = {}) {
   return new Promise((resolve, reject) => {
     // Nobody is there to answer a question, so none may be asked.
-    const child = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GH_PROMPT_DISABLED: '1', NO_COLOR: '1' } });
+    const child = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PATH, GIT_TERMINAL_PROMPT: '0', GH_PROMPT_DISABLED: '1', NO_COLOR: '1' } });
     let out = '', err = '';
     running.add(child);
     child.stdout.on('data', (d) => { out += d; });
@@ -94,8 +97,7 @@ const bytesIn = async (folder) => {
 /** Builds the whole site as the deploy does, and looks whether the gallery is where it should be. */
 export async function buildSite({ root, folder }, id) {
   await run(path.join(root, 'scripts/check-private-hosts.sh'), [], { cwd: root });
-  const out = path.join(folder, 'public'), places = [process.env.PATH, path.join(os.homedir(), '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin'];
-  process.env.PATH = places.join(path.delimiter);
+  const out = path.join(folder, 'public');
   await run('mise', ['exec', `hugo-extended@${await hugoVersion(root)}`, '--', 'hugo', '--minify', '--quiet', '--destination', out], { cwd: root });
   const page = path.join('gallery', id, 'index.html');
   const [index, built, given] = await Promise.all([path.join(out, 'gallery/index.html'), path.join(out, page), path.join(root, 'static', page)].map((f) => readFile(f, 'utf8').catch(() => '')));
