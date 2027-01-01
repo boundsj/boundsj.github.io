@@ -1,8 +1,9 @@
 // One gallery on this site is three things, all named after it:
 //   data/gallery/<id>.json     title, description, when it was published
-//   assets/gallery/<id>.jpg    the picture on the index page
+//   assets/gallery/<id>.jpg    the picture on the index page and of a shared link
 //   static/gallery/<id>/       the finished gallery, as Gallery Builder made it
 // No file is shared between two galleries, so their pull requests never get in each other's way.
+import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { cp, lstat, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -40,8 +41,28 @@ async function checkFiles(folder) {
   }
 }
 
+const escaped = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** What a shared link shows. A gallery is a finished page, so the templates of this site can't add it. `about` is the Site. */
+export function withShareTags(page, { id, title, description }, picture, about) {
+  // The index page puts the picture at this address. What follows the question mark is new when the picture is:
+  // places that show links keep a picture for as long as its address stays the same.
+  const image = `${about.pictureUrl(id)}?v=${createHash('sha256').update(picture).digest('hex').slice(0, 8)}`;
+  const tags = [
+    ['property', 'og:title', title], ['property', 'og:type', 'website'], ['property', 'og:url', about.url(id)],
+    ['property', 'og:description', description], ['property', 'og:site_name', about.title],
+    ['property', 'og:image', image], ['property', 'og:image:alt', title],
+    // The size of every card of Gallery Builder.
+    ['property', 'og:image:width', '1600'], ['property', 'og:image:height', '900'],
+    ['name', 'twitter:card', 'summary_large_image'],
+  ].map(([kind, name, content]) => `    <meta ${kind}="${name}" content="${escaped(content)}">\n`).join('');
+  const end = /[ \t]*<\/head>/i.exec(page);
+  if (!end) throw new Error('The index.html of the gallery has no </head>.');
+  return page.slice(0, end.index) + tags + page.slice(end.index);
+}
+
 /** Writes an entry into a checkout of this site. `today` counts as the day of publishing if it is a new one. */
-export async function writeEntry(root, { gallery: { id, title, description }, version, site, image }, today) {
+export async function writeEntry(root, { gallery: { id, title, description }, version, site, image }, today, about) {
   await checkFiles(site.path);
   const leaks = leaksIn(`${title}\n${description}`);
   if (leaks.length) throw new Error(`The words hold ${leaks.join(' and ')}.`);
@@ -50,6 +71,8 @@ export async function writeEntry(root, { gallery: { id, title, description }, ve
   // Nothing of the last version stays behind.
   await rm(at.site, { recursive: true, force: true });
   await cp(site.path, at.site, { recursive: true, mode: constants.COPYFILE_FICLONE });
+  const index = path.join(at.site, 'index.html');
+  await writeFile(index, withShareTags(await readFile(index, 'utf8'), { id, title, description }, await readFile(image.path), about));
   await mkdir(path.dirname(at.image), { recursive: true });
   await cp(image.path, at.image);
   await mkdir(path.dirname(at.data), { recursive: true });

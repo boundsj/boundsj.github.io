@@ -19,7 +19,7 @@
 - `themes/bounds-ascii/assets/js/games/invaders.js` runs only on `/arcade/`. **Lazy-loading rule** — keep the game out of the bundle and static script tags. Put its fingerprinted URL in `data-game-src`. The loader `js/games.js` handles high scores and fetches the game on a start press. Preserve keyboard and touch input, silent startup and pause on blur, hidden tab and scroll-away.
 - `themes/LoveIt/` - Vendored theme (NEVER modify directly)
 - `layouts/` - Root overrides that take precedence over theme templates
-- `/gallery/` - `layouts/gallery/list.html` in the theme shows one row per `data/gallery/<id>.json`, with `assets/gallery/<id>.jpg`. The galleries are finished builds in `static/gallery/<id>/`. Never edit those by hand: they come from Gallery Builder through [tools/gallery-publisher](tools/gallery-publisher/README.md), one pull request per gallery. `params.gallery.enabled` controls the header and footer links
+- `/gallery/` - `layouts/gallery/list.html` in the theme shows one row per `data/gallery/<id>.json`, with `assets/gallery/<id>.jpg`, which is also the picture of a shared link (the publisher writes the tags into each gallery's page). The galleries are finished builds in `static/gallery/<id>/`. Never edit those by hand: they come from Gallery Builder through [tools/gallery-publisher](tools/gallery-publisher/README.md), one pull request per gallery. `params.gallery.enabled` controls the header and footer links
 - `static/` - Static assets
 - `public/` - Generated site (gitignored)
 

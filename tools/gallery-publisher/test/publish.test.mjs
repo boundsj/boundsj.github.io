@@ -21,12 +21,13 @@ else if (a[1] === 'create') {
   console.log(url);
 }
 `;
-/** Hugo: copies static/ and makes an index page from data/gallery. */
+/** Hugo: copies static/ and the pictures, and makes an index page from data/gallery. */
 const MISE = `#!/usr/bin/env node
 const fs = require('node:fs'), a = process.argv, out = a[a.indexOf('--destination') + 1];
 fs.writeFileSync(process.env.HOME + '/hugo', a[3]);
 if (fs.existsSync(process.env.HOME + '/slow')) { fs.writeFileSync(process.env.HOME + '/building', ''); setInterval(() => {}, 1000); return; }
 fs.cpSync('static', out, { recursive: true });
+if (!fs.existsSync(process.env.HOME + '/no-picture')) fs.cpSync('assets', out, { recursive: true });
 fs.writeFileSync(out + '/gallery/index.html', fs.readdirSync('data/gallery').map((f) => '<a href=/gallery/' + f.slice(0, -5) + '/>').join(''));
 `;
 
@@ -38,7 +39,7 @@ function setUp(t) {
   const write = (base, files) => { for (const [f, text] of Object.entries(files)) { mkdirSync(path.dirname(path.join(base, f)), { recursive: true }); writeFileSync(path.join(base, f), text); } };
   mkdirSync(temp);
   write(home, { '.gitconfig': '[user]\nname = Test\nemail = test@example.com\n', 'prs.json': '[]', 'bin/gh': GH, 'bin/mise': MISE });
-  write(root, { 'config.toml': "baseURL = 'https://www.example.com/'\n", '.github/workflows/hugo.yml': 'env:\n  HUGO_VERSION: 1.2.3\n', 'scripts/check-private-hosts.sh': '#!/bin/sh\n', 'README.md': 'x', '.gitignore': 'dist/\n' });
+  write(root, { 'config.toml': "baseURL = 'https://www.example.com/'\ntitle = 'example.com'\n", '.github/workflows/hugo.yml': 'env:\n  HUGO_VERSION: 1.2.3\n', 'scripts/check-private-hosts.sh': '#!/bin/sh\n', 'README.md': 'x', '.gitignore': 'dist/\n' });
   for (const f of ['bin/gh', 'bin/mise', 'site/scripts/check-private-hosts.sh']) chmodSync(path.join(home, f), 0o755);
   cpSync(HERE, path.join(root, 'tools/gallery-publisher'), { recursive: true });
   execFileSync('git', ['init', '-q', '--bare', '-b', 'main', path.join(home, 'github.git')], { env });
@@ -51,7 +52,7 @@ function setUp(t) {
   const prs = (change) => { const file = path.join(home, 'prs.json'), all = JSON.parse(readFileSync(file)); if (change) { change(all); writeFileSync(file, JSON.stringify(all)); } return all; };
   const start = (verb, { version = V1, files = {}, title = 'Alto', id = 'alto' } = {}) => {
     const given = mkdtempSync(path.join(home, 'given-'));
-    write(given, { 'card.jpg': 'picture', ...Object.fromEntries(Object.entries({ 'index.html': '<p>hello', 'models/a.glb': 'model', ...files }).map(([f, s]) => [`site/${f}`, s])) });
+    write(given, { 'card.jpg': 'picture', ...Object.fromEntries(Object.entries({ 'index.html': '<head><title>x</title></head><p>hello', 'models/a.glb': 'model', ...files }).map(([f, s]) => [`site/${f}`, s])) });
     write(given, { 'request.json': JSON.stringify({ format: 'gallery-publication/1', gallery: { id, title, description: 'A computer.' }, version, ...(verb === 'publish' ? { site: { path: path.join(given, 'site') }, image: { path: path.join(given, 'card.jpg') } } : {}) }) });
     return spawn(process.execPath, [path.join(root, 'tools/gallery-publisher/publish.mjs'), verb, path.join(given, 'request.json')], { cwd: home, env, stdio: ['ignore', 'pipe', 'inherit'] });
   };
@@ -122,6 +123,20 @@ test('a pull request that was turned down does not stand in the way of the next 
   await ask('publish');
   prs((all) => { all[0].state = 'closed'; });
   assert.deepEqual(await ask('publish'), { state: 'review', review: 'https://github.com/somebody/site/pull/2' });
+});
+
+test('a shared link shows the words and the picture of the index page', async (t) => {
+  const { home, git, prs, ask } = setUp(t);
+  await ask('publish', { title: 'Alto "1" & <2>' });
+  git('fetch', '-q', 'origin');
+  const page = git('show', `origin/${prs()[0].headRefName}:static/gallery/alto/index.html`);
+  const tags = Object.fromEntries([...page.slice(0, page.indexOf('</head>')).matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g)].map((m) => m.slice(1)));
+  assert.match(tags['og:image'], /^https:\/\/www\.example\.com\/gallery\/alto\.jpg\?v=[0-9a-f]{8}$/);
+  assert.deepEqual([tags['og:title'], tags['og:description'], tags['og:url'], tags['og:site_name'], tags['twitter:card']],
+    ['Alto &#34;1&#34; &#38; &#60;2&#62;', 'A computer.', 'https://www.example.com/gallery/alto/', 'example.com', 'summary_large_image']);
+  // A picture that would be missing on the site is found out before.
+  writeFileSync(path.join(home, 'no-picture'), '');
+  assert.match((await ask('publish', { id: 'mac' })).error, /does not have the picture \/gallery\/mac\.jpg/);
 });
 
 test('what does not belong into a public repository is not sent', async (t) => {

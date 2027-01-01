@@ -10,6 +10,8 @@
     {{- range $i, $g := sort $galleries "published" "desc" }}
     <li class="kc-entry kc-entry--picture" data-kind="page">
       {{- with resources.Get (printf "gallery/%s.jpg" $g.id) }}
+      {{- /* As it came, at gallery/<id>.jpg: the picture of a shared link, named in the page of each gallery. */ -}}
+      {{- .Publish }}
       {{- $small := .Fill "400x225 webp q80" }}{{ $medium := .Fill "800x450 webp q80" }}{{ $large := .Fill "1280x720 webp q80" }}
       <img class="kc-entry__img" src="{{ $medium.RelPermalink }}" srcset="{{ $small.RelPermalink }} 400w, {{ $medium.RelPermalink }} 800w, {{ $large.RelPermalink }} 1280w" sizes="(max-width: 600px) calc(100vw - 60px), 320px" width="800" height="450" alt=""{{ if ge $i 2 }} loading="lazy"{{ end }} decoding="async">
       {{- else }}{{ errorf "gallery %q has no picture: assets/gallery/%s.jpg is missing" $g.id $g.id }}
