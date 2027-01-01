@@ -73,8 +73,9 @@ test('from the first pull request to an update of what is live', async (t) => {
   const main = git('rev-parse', 'origin/main'), head = git('rev-parse', 'HEAD');
   assert.deepEqual(await ask('status'), { state: 'new' });
   assert.deepEqual(await ask('publish', { files: { 'dist/x.js': '1' } }), { state: 'review', review });
-  assert.deepEqual(onGitHub('gallery/alto-aaaaaaaa'), ['assets/gallery/alto.jpg', 'data/gallery/alto.json', 'static/gallery/alto/dist/x.js', 'static/gallery/alto/index.html', 'static/gallery/alto/models/a.glb']);
-  const [pr] = prs();
+  const [pr] = prs(), branch = pr.headRefName;
+  assert.match(branch, /^gallery\/alto-[0-9a-f]{8}$/);
+  assert.deepEqual(onGitHub(branch), ['assets/gallery/alto.jpg', 'data/gallery/alto.json', 'static/gallery/alto/dist/x.js', 'static/gallery/alto/index.html', 'static/gallery/alto/models/a.glb']);
   assert.equal(pr.title, 'Gallery: add Alto');
   assert.match(pr.body, /^Adds \[Alto\]\(https:\/\/www\.example\.com\/gallery\/alto\/\)[^]*raw\.githubusercontent\.com\/somebody\/site\/[0-9a-f]{40}\/assets\/gallery\/alto\.jpg/);
   assert.equal(readFileSync(path.join(home, 'hugo'), 'utf8'), 'hugo-extended@1.2.3');
@@ -86,13 +87,13 @@ test('from the first pull request to an update of what is live', async (t) => {
   assert.match((await ask('publish', { files: { 'dist/x.js': '1' } })).message, /^Nothing has changed since the pull request/);
   // An open pull request is added to, and what others did in it stays.
   const other = path.join(home, 'other');
-  git('clone', '-q', '-b', 'gallery/alto-aaaaaaaa', path.join(home, 'github.git'), other);
+  git('clone', '-q', '-b', branch, path.join(home, 'github.git'), other);
   writeFileSync(path.join(other, 'note.txt'), 'by hand');
   git('-C', other, 'add', '-A');
   git('-C', other, 'commit', '-qm', 'by hand');
   git('-C', other, 'push', '-q');
   assert.deepEqual(await ask('publish', { version: V2, files: { 'b.js': '2' } }), { state: 'review', review });
-  assert.deepEqual([prs().length, onGitHub('gallery/alto-aaaaaaaa').includes('static/gallery/alto/dist/x.js'), git('show', 'origin/gallery/alto-aaaaaaaa:note.txt')], [1, false, 'by hand']);
+  assert.deepEqual([prs().length, onGitHub(branch).includes('static/gallery/alto/dist/x.js'), git('show', `origin/${branch}:note.txt`)], [1, false, 'by hand']);
 
   merge(1);
   assert.deepEqual(await ask('status', { version: V2 }), { state: 'live', url });
@@ -114,6 +115,13 @@ test('two galleries do not get in each other\'s way, and a pull request from a f
   assert.equal((await ask('publish', { id: 'mac' })).review, 'https://github.com/somebody/site/pull/3');
   merge(2);
   assert.deepEqual([(await ask('status')).state, (await ask('status', { id: 'mac' })).state], ['live', 'review']);
+});
+
+test('a pull request that was turned down does not stand in the way of the next one', async (t) => {
+  const { prs, ask } = setUp(t);
+  await ask('publish');
+  prs((all) => { all[0].state = 'closed'; });
+  assert.deepEqual(await ask('publish'), { state: 'review', review: 'https://github.com/somebody/site/pull/2' });
 });
 
 test('what does not belong into a public repository is not sent', async (t) => {

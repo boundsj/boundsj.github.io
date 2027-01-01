@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Publishes a gallery of Gallery Builder on this site: status <request.json> | publish <request.json>
 // It opens a pull request, or adds to the one that is open. It never merges, and never pushes to the main branch.
+import { randomBytes } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { placesOf, readRequest, writeEntry } from './entry.mjs';
@@ -36,7 +37,7 @@ The whole site was built with the Hugo of the deploy, and the files were looked 
 }
 
 export async function publish(site, request, { today, onCheckout = () => {} }) {
-  const { gallery: { id, title }, version } = request;
+  const { gallery: { id, title } } = request;
   progress(0.02, 'asking GitHub how things stand');
   const [, open] = await Promise.all([site.fetch('main'), site.open(id)]);
   if (open) await site.fetch(open.headRefName);
@@ -66,7 +67,8 @@ export async function publish(site, request, { today, onCheckout = () => {} }) {
 
     progress(0.8, 'sending it to GitHub');
     await copy.git('commit', '--quiet', '-m', `${live ? 'Update' : 'Publish'} ${title} in the gallery`);
-    const branch = open?.headRefName ?? `gallery/${id}-${version.slice(0, 8)}`;
+    // A new name each time: the branch of a pull request that was closed may still be there.
+    const branch = open?.headRefName ?? `gallery/${id}-${randomBytes(4).toString('hex')}`;
     await copy.git('push', '--quiet', 'origin', `HEAD:refs/heads/${branch}`);
     if (open) return { state: 'review', review: open.url, url: live ? site.url(id) : undefined };
 

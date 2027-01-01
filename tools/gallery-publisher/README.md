@@ -29,7 +29,7 @@ To take a gallery down, delete these three.
 1. It gets a fresh copy of `main` in a temporary folder. Your own checkout is never touched.
 2. It looks through every file for keys, private addresses and paths of a computer.
 3. It builds the whole site the way the deploy does and checks that the gallery is there.
-4. It pushes a branch called `gallery/<id>-<version>` and opens a pull request. If one is open already, it adds to that one.
+4. It pushes a branch called `gallery/<id>-` and eight random letters and opens a pull request. If one is open already, it adds to that one.
 
 It never merges, never force-pushes and never pushes to `main`. If nothing has changed, it says so and does nothing.
 
